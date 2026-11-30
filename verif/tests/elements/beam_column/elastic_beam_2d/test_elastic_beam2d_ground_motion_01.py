@@ -137,28 +137,33 @@ def create_cantilever(element_mass, nel, length, rho, cmass):
     lin= modelSpace.newLinearCrdTransf("lin")    
     # Create elements:
     n0= nodes[0]
-    cantileverSet= modelSpace.defSet('cantileverSet')
+    elements= list()
     for n1 in nodes[1:]:
         beamElem= create_element(modelSpace, iNode= n0, jNode= n1, section= section, crdTransf= lin, cmass= cmass)
-        cantileverSet.elements.append(beamElem)
+        elements.append(beamElem)
         n0= n1
+    cantileverSet= modelSpace.defSet('cantileverSet', elements= elements)
     cantileverSet.fillDownwards()
-    if not element_mass:
+    totalMass= 0.0
+    if(element_mass):
+        for e in elements:
+            massMatrix= e.mass
+            totalMass+= massMatrix(0,0)+massMatrix(3,3)
+    else:
         totalMass= 0.0
         tributaryAreas= sets_mng.get_tributary_areas(xcSet= cantileverSet, initialGeometry= True)
         templateMassMatrix= xc.Matrix([[1,0,0],
                                        [0,1,0],
-                                       [0,0,0]])
+                                       [0,0,1e-10]]) # 1e-6: avoid singularities.
         for n in nodes:
             tributaryArea= tributaryAreas[n.tag]
             tributaryMass= tributaryArea*rho*A
             massMatrix= tributaryMass*templateMassMatrix
             n.setMassMatrix(massMatrix)
             totalMass+= tributaryMass
-        
     # Compute first eigenvalue.
-    analysis= predefined_solutions.frequency_analysis(feProblem, systemPrefix= 'band_arpackpp', shift= 0.0)
-    analOk= analysis.analyze(2)
+    analysis= predefined_solutions.frequency_analysis(feProblem)
+    analOk= analysis.analyze(1)
     w1= math.sqrt(analysis.getEigenvalue(1))
     # ## Check first eigenvalue.
     lambdaA= 1.87510407
@@ -171,13 +176,14 @@ def create_cantilever(element_mass, nel, length, rho, cmass):
     # Solve transient problem.
     topNode= nodes[-1]
     nstep = 100
-    dt = 1.5 * (2.0 * math.pi / w1) / nstep
+    dt = 1.5 * (2.0 * math.pi / w1_teor) / nstep
     # convTestType= 'norm_disp_incr_conv_test'
     convTestType= 'norm_unbalance_conv_test'
     transientSolProc= transient.PlainNewmarkNewtonRaphson(prb= feProblem, numSteps= 1, timeStep= dt, maxNumIter= 2, convTestType= convTestType, printFlag= 0)
     transientSolProc.setup()
     transientAnalysis= transientSolProc.getAnalysis()
     displacements= list()
+    element0= elements[0]
     for i in range(nstep):
         result= transientAnalysis.analyze(1, .01)
         assert (result==0)
@@ -185,16 +191,22 @@ def create_cantilever(element_mass, nel, length, rho, cmass):
         time= modelSpace.getCurrentTime()
         displacements.append(yDisp)
     feProblem.clearAll()
-    return displacements, w1_err
+    return displacements, totalMass, w1_err
 
 lBeam= 3.0 # Length of the cantilever.
 numberOfElements= 4 # Number of elements along the cantilever.
-AG, E, G, A, I, J, RHO = 2.0, 2.0e5, 8.0e4, 0.02, 1.5e-4, 3.0e-4, 0.8
+AG, E, G, A, I, J= 2.0, 2.0e5, 8.0e4, 0.02, 1.5e-4, 3.0e-4
+beamMass= 2.4
+RHO= beamMass/A/lBeam
 
-elem, w1_err_elem = create_cantilever(element_mass=True, nel= numberOfElements, length= lBeam, rho= RHO/A, cmass= False)
-nodal, w1_err_nodal= create_cantilever(element_mass=False, nel= numberOfElements, length= lBeam, rho= RHO/A, cmass= False)
+elem, elemMass, w1_err_elem = create_cantilever(element_mass=True, nel= numberOfElements, length= lBeam, rho= RHO, cmass= False)
+nodal, nodeMass, w1_err_nodal= create_cantilever(element_mass=False, nel= numberOfElements, length= lBeam, rho= RHO, cmass= False)
+# Check masses.
+massErr= max(abs(elemMass-beamMass)/beamMass, abs(nodeMass-beamMass)/beamMass)
+testOK= (massErr<1e-12)
 # Check eigenmodes.
-testOK= (w1_err_elem<.05) and (w1_err_nodal<.05)
+testOK&= (w1_err_elem<.05) and (w1_err_nodal<.05)
+# Check displacements.
 scale = max(abs(u) for u in nodal)
 assert scale > 0.0
 worst= max(abs(a - b) for a, b in zip(elem, nodal))
@@ -203,6 +215,17 @@ testOK&= worst<tol
 # assert worst <= tol, (
 #     f"element -mass departs from the same masses as nodal masses by "
 #     f"{worst / scale:.3e} of peak")
+
+'''
+print('Reference mass: ', beamMass)
+print('Mass computed from nodes: ', nodeMass) 
+print('Mass computed from elements: ', elemMass) 
+print('\nError computing first natural frequency from nodes: ', w1_err_nodal*1e2, '%')
+print('Error computing first natural frequency from elements: ', w1_err_elem*1e2, '%')
+print('\nMaximum displacement: ', scale)
+print('Maximum difference in displacements: ', worst)
+print('Tolerance for maximum difference in displacements: ', tol)
+'''
 
 import os
 from misc_utils import log_messages as lmsg
