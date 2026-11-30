@@ -21,7 +21,7 @@ I= 1/12.0*b*h**3 # Moment of inertia in m4
 theta= math.radians(30)
 E= 2.0E11 # Elastic modulus in N/m2
 dens= 7800 # Steel density in kg/m3
-m= A*dens
+m= A*dens # linear density.
 
 NumDiv= 10
 # Problem type
@@ -41,7 +41,7 @@ modelSpace.setDefaultMaterial(scc)
 modelSpace.setDefaultCoordTransf(lin)
 beam2d= modelSpace.newSeedElement("ElasticBeam2d")
 beam2d.h= h
-beam2d.rho= m
+beam2d.rho= m # linear density.
 
 pt1= modelSpace.newKPoint(0.0,0.0,0.0)
 pt2= modelSpace.newKPoint(L*math.cos(theta),L*math.sin(theta),0.0)
