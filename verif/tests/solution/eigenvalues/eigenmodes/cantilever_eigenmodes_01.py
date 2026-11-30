@@ -1,20 +1,17 @@
 # -*- coding: utf-8 -*-
 ''' Taken from example A47 of the SOLVIA Verification Manual.'''
 
-from __future__ import print_function
-
-import xc
-
-from model import predefined_spaces
-from solution import predefined_solutions
-from materials import typical_materials
-import math
-
 __author__= "Luis C. Pérez Tato (LCPT)"
 __copyright__= "Copyright 2014, LCPT"
 __license__= "GPL"
 __version__= "3.0"
 __email__= "l.pereztato@gmail.com"
+
+import xc
+from model import predefined_spaces
+from solution import predefined_solutions
+from materials import typical_materials
+import math
 
 L= 1 # Cantilever length in meters
 b= 0.05 # Cross section width in meters
@@ -40,10 +37,9 @@ scc= typical_materials.defElasticSection2d(preprocessor, "scc",A,E,I)
 lin= modelSpace.newLinearCrdTransf("lin")
 
 # Seed element definition
-seedElemHandler= preprocessor.getElementHandler.seedElemHandler
-seedElemHandler.defaultMaterial= scc.name
-seedElemHandler.defaultTransformation= lin.name
-beam2d= seedElemHandler.newElement("ElasticBeam2d")
+modelSpace.setDefaultMaterial(scc)
+modelSpace.setDefaultCoordTransf(lin)
+beam2d= modelSpace.newSeedElement("ElasticBeam2d")
 beam2d.h= h
 beam2d.rho= m
 
@@ -57,12 +53,8 @@ setTotal= preprocessor.getSets.getSet("total")
 setTotal.genMesh(xc.meshDir.I)
 
 # Constraints
-constraints= preprocessor.getBoundaryCondHandler
-
 constrainedNodeTag= pt1.getNode().tag
-spc= constraints.newSPConstraint(constrainedNodeTag,0,0.0) # Node 2,gdl 0
-spc= constraints.newSPConstraint(constrainedNodeTag,1,0.0) # Node 2,gdl 1
-spc= constraints.newSPConstraint(constrainedNodeTag,2,0.0) # Node 2,gdl 2
+modelSpace.fixNode('000', constrainedNodeTag)
 
 
 # Solution procedure
