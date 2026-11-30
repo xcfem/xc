@@ -43,6 +43,7 @@ beam2d= modelSpace.newSeedElement("ElasticBeam2d")
 beam2d.h= h
 beam2d.rho= m # linear density.
 
+# Problem geometry.
 pt1= modelSpace.newKPoint(0.0,0.0,0.0)
 pt2= modelSpace.newKPoint(L*math.cos(theta),L*math.sin(theta),0.0)
 l= modelSpace.newLine(pt1,pt2)
