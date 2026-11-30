@@ -559,6 +559,7 @@ python tests/elements/beam_column/elastic_beam_3d/elastic_beam3d_deformation_pla
 python tests/elements/beam_column/elastic_beam_3d/test_beam3d_tributary_lengths_01.py
 python tests/elements/beam_column/elastic_beam_3d/elastic_beam3d_release_node_01.py
 python tests/elements/beam_column/elastic_beam_3d/elastic_beam3d_release_node_02.py
+python tests/elements/beam_column/elastic_beam_3d/test_elastic_beam3d_ground_motion_01.py
 echo "$BLEU" "    Timoshenko beam 2D tests." "$NORMAL"
 python tests/elements/beam_column/timoshenko_beam2d_test1.py
 python tests/elements/beam_column/timoshenko_beam2d_sign_criteria_01.py
