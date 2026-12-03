@@ -276,22 +276,22 @@ int XC::ElasticTimoshenkoBeam2d::addInertiaLoadToUnbalance(const Vector &accel)
   {
     // check for quick return
     const double rho= getRho();
-    if (rho == 0.0)
-        return 0;
-    
-    // assemble Raccel vector
-    const Vector &Raccel1 = theNodes[0]->getRV(accel);
-    const Vector &Raccel2 = theNodes[1]->getRV(accel);
-    static Vector Raccel(6);
-    for (int i=0; i<3; i++)
+    if(rho != 0.0)
       {
-        Raccel(i)   = Raccel1(i);
-        Raccel(i+3) = Raccel2(i);
+    
+	// assemble Raccel vector
+	const Vector &Raccel1 = theNodes[0]->getRV(accel);
+	const Vector &Raccel2 = theNodes[1]->getRV(accel);
+	static Vector Raccel(6);
+	for (int i=0; i<3; i++)
+	  {
+	    Raccel(i)   = Raccel1(i);
+	    Raccel(i+3) = Raccel2(i);
+	  }
+    
+	// want to add ( - fact * M R * accel ) to unbalance
+	theLoad.addMatrixVector(1.0, M, Raccel, -1.0);
       }
-    
-    // want to add ( - fact * M R * accel ) to unbalance
-    theLoad.addMatrixVector(1.0, M, Raccel, -1.0);
-    
     return 0;
   }
 
@@ -330,6 +330,10 @@ const XC::Vector &XC::ElasticTimoshenkoBeam2d::getResistingForce(void) const
     // determine resisting forces in global system
     theVector.addMatrixTransposeVector(0.0, Tgl, ql, 1.0);
     
+    const double rho= getRho();
+    if(rho != 0.0)
+      theVector.addVector(1.0, theLoad, -1.0);
+
     if(isDead())
       theVector*=dead_srf;
 
