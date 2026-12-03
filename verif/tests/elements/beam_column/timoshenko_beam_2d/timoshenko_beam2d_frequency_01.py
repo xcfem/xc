@@ -1,11 +1,11 @@
 # -*- coding: utf-8 -*-
-'''Beam under movable load.'''
+'''2D Timoshenko beam natural vibration frequencies.'''
 
 from __future__ import print_function
 from __future__ import division
 
 __author__= "Luis C. Pérez Tato (LCPT) and Ana Ortega (AOO)"
-__copyright__= "Copyright 2015, LCPT and AOO"
+__copyright__= "Copyright 2026, LCPT and AOO"
 __license__= "GPL"
 __version__= "3.0"
 __email__= "l.pereztato@gmail.com"

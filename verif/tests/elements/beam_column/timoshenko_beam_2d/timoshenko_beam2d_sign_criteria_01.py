@@ -1,9 +1,7 @@
 # -*- coding: utf-8 -*-
-''' Home made test.'''
-from __future__ import print_function
-# Sign criteria for the internal forces o a elastic beam 2d element.
+''' Sign criteria for the internal forces o a elastic beam 2d element.
 # 2D cantilever beam, start node  with all its 3DOF fixed, point loads on the 
-# end node (L)
+# end node (L).'''
 
 __author__= "Luis C. Pérez Tato (LCPT) , Ana Ortega (AO_O) "
 __copyright__= "Copyright 2016, LCPT, AO_O"
