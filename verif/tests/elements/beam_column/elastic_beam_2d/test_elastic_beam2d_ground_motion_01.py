@@ -154,7 +154,7 @@ def create_cantilever(element_mass, nel, length, rho, cmass):
         tributaryLengths= sets_mng.get_tributary_areas(xcSet= cantileverSet, initialGeometry= True)
         templateMassMatrix= xc.Matrix([[1,0,0],
                                        [0,1,0],
-                                       [0,0,1e-10]]) # 1e-6: avoid singularities.
+                                       [0,0,1e-10]]) # 1e-10: avoid singularities.
         for n in nodes:
             tributaryLength= tributaryLengths[n.tag]
             tributaryMass= tributaryLength*rho*A
