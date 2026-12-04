@@ -243,6 +243,7 @@ const XC::Matrix &XC::ElasticTimoshenkoBeam3d::getMass(void) const
 //! @brief Zero the loads on the element.
 void XC::ElasticTimoshenkoBeam3d::zeroLoad(void)
   {
+    ElasticBeam3dBase::zeroLoad();
     theLoad.Zero();
     ql0.Zero();
   }
@@ -261,15 +262,15 @@ int XC::ElasticTimoshenkoBeam3d::addLoad(ElementalLoad *theLoad, double loadFact
 	const Vector &data = theLoad->getData(type, loadFactor);
 	if(type == LOAD_TAG_Beam3dUniformLoad)
 	  {
-	    double wy = data(0)*loadFactor;  // Transverse
-	    double wz = data(1)*loadFactor;  // Transverse
-	    double wx = data(2)*loadFactor;  // Axial (+ve from node I to J)
+	    const double wy = data(0)*loadFactor;  // Transverse
+	    const double wz = data(1)*loadFactor;  // Transverse
+	    const double wx = data(2)*loadFactor;  // Axial (+ve from node I to J)
 
-	    double Vy = 0.5*wy*L;
-	    double Mz = Vy*L/6.0; // wy*L*L/12
-	    double Vz = 0.5*wz*L;
-	    double My = Vz*L/6.0; // wz*L*L/12
-	    double P  = 0.5*wx*L;
+	    const double Vy = 0.5*wy*L;
+	    const double Mz = Vy*L/6.0; // wy*L*L/12
+	    const double Vz = 0.5*wz*L;
+	    const double My = Vz*L/6.0; // wz*L*L/12
+	    const double P  = 0.5*wx*L;
 
 	    // fixed end forces in local system
 	    ql0(0)  -= P;
@@ -298,22 +299,22 @@ int XC::ElasticTimoshenkoBeam3d::addLoad(ElementalLoad *theLoad, double loadFact
 int XC::ElasticTimoshenkoBeam3d::addInertiaLoadToUnbalance(const Vector &accel)
   {
     // check for quick return
-    const double rho= getLinearRho(); // mass per unit length.
-    if (rho == 0.0)
-        return 0;
+    const double rho= getRho(); // mass per unit length.
+    if(rho != 0.0)
+      {
+	// assemble Raccel vector
+	const Vector &Raccel1 = theNodes[0]->getRV(accel);
+	const Vector &Raccel2 = theNodes[1]->getRV(accel);
+	static Vector Raccel(12);
+	for (int i=0; i<6; i++)
+	  {
+	    Raccel(i)   = Raccel1(i);
+	    Raccel(i+6) = Raccel2(i);
+	  }
     
-    // assemble Raccel vector
-    const Vector &Raccel1 = theNodes[0]->getRV(accel);
-    const Vector &Raccel2 = theNodes[1]->getRV(accel);
-    static Vector Raccel(12);
-    for (int i=0; i<6; i++)  {
-        Raccel(i)   = Raccel1(i);
-        Raccel(i+6) = Raccel2(i);
-    }
-    
-    // want to add ( - fact * M R * accel ) to unbalance
-    theLoad.addMatrixVector(1.0, M, Raccel, -1.0);
-    
+	// want to add ( - fact * M R * accel ) to unbalance
+	theLoad.addMatrixVector(1.0, M, Raccel, -1.0);
+      }
     return 0;
   }
 
@@ -327,10 +328,11 @@ const XC::Vector& XC::ElasticTimoshenkoBeam3d::getResistingForce(void) const
     const Vector &dsp1 = theNodes[0]->getTrialDisp();
     const Vector &dsp2 = theNodes[1]->getTrialDisp();
     static Vector ug(12);
-    for (int i=0; i<6; i++)  {
+    for (int i=0; i<6; i++)
+      {
         ug(i)   = dsp1(i);
         ug(i+6) = dsp2(i);
-    }
+      }
     
     // transform response from the global to the local system
     ul.addMatrixVector(0.0, Tgl, ug, 1.0);
@@ -340,7 +342,7 @@ const XC::Vector& XC::ElasticTimoshenkoBeam3d::getResistingForce(void) const
     
     // add P-Delta moments to local forces
     if ((ql(6) != 0.0) && nlGeo)
-        ql.addMatrixVector(1.0, klgeo, ul, ql(6));
+      ql.addMatrixVector(1.0, klgeo, ul, ql(6));
     
     // add effects of element loads, ql = ql(ul) + ql0
     ql.addVector(1.0, ql0, 1.0);
@@ -350,6 +352,10 @@ const XC::Vector& XC::ElasticTimoshenkoBeam3d::getResistingForce(void) const
     
     // determine resisting forces in global system
     theVector.addMatrixTransposeVector(0.0, Tgl, ql, 1.0);
+    
+    const double rho= getRho();
+    if(rho != 0.0)
+      theVector.addVector(1.0, theLoad, -1.0);
     
     if(isDead())
       theVector*=dead_srf;
@@ -372,7 +378,7 @@ const XC::Vector& XC::ElasticTimoshenkoBeam3d::getResistingForceIncInertia(void)
     if(!rayFactors.nullValues())
       theVector.addVector(1.0, this->getRayleighDampingForces(), 1.0);
     
-    const double rho= getLinearRho(); // mass per unit length.
+    const double rho= getRho();
     if(rho != 0.0)
       {
 	// add inertia forces from element mass
@@ -457,7 +463,7 @@ void XC::ElasticTimoshenkoBeam3d::Print(std::ostream &s, int flag) const
         s << "\tConnected Nodes: " << theNodes;
         s << "  section: " << getSectionProperties() << std::endl;
         s << "  coordTransf: " << theCoordTransf->getClassName() << std::endl;
-        s << "  linear rho: " << getLinearRho()
+        s << "  rho: " << getRho()
 	  << "  cMass: " << cMass << std::endl;
         // determine resisting forces in global system
         s << "  resisting force: " << this->getResistingForce() << std::endl;
@@ -477,7 +483,7 @@ void XC::ElasticTimoshenkoBeam3d::Print(std::ostream &s, int flag) const
     //     s << "\"Jx\": " << Jx << ", ";
     //     s << "\"Iy\": " << Iy << ", ";
     //     s << "\"Iz\": " << Iz << ", ";
-    //     s << "\"massperlength\": " << getLinearRho() << ", ";
+    //     s << "\"massperlength\": " << getRho() << ", ";
     //     s << "\"crdTransformation\": \"" << theCoordTransf->getTag() << "\"}";
     //   }
   }
@@ -634,7 +640,7 @@ int XC::ElasticTimoshenkoBeam3d::updateParameter(int parameterID, Information &i
 void XC::ElasticTimoshenkoBeam3d::setUp()
   {  
     // determine the element length
-    L = theCoordTransf->getInitialLength();
+    L= theCoordTransf->getInitialLength();
 
     if(L == 0.0)
       {
@@ -676,8 +682,8 @@ void XC::ElasticTimoshenkoBeam3d::setUp()
     const double GAvz= sprop.GAAlphaZ(); // G*Avz
     
     // determine ratios of bending to shear stiffness
-    phiY = 12.0*EIy/(L*L*GAvz);
-    phiZ = 12.0*EIz/(L*L*GAvy);
+    phiY= 12.0*EIy/(L*L*GAvz);
+    phiZ= 12.0*EIz/(L*L*GAvy);
     
     // compute initial stiffness matrix in local system
     kl.Zero();
@@ -725,17 +731,18 @@ void XC::ElasticTimoshenkoBeam3d::setUp()
     
     // compute mass matrix in global system
     M.Zero();
-    const double rho= getLinearRho(); // mass per unit length.
+    const double rho= getRho(); 
     if(rho > 0.0)
       {
         if(cMass == 0)
 	  {
             // lumped mass matrix
-            double m = 0.5*rho*L;
-            for (int i=0; i<3; i++)  {
+            const double m = 0.5*rho*L;
+            for (int i=0; i<3; i++)
+	      {
                 M(i,i)     = m;
                 M(i+6,i+6) = m;
-            }
+	      }
           }
 	else
 	  {
