@@ -440,7 +440,8 @@ void XC::ElasticTimoshenkoBeam2d::Print(std::ostream &s, int flag) const
         s << "\tConnected Nodes: " << theNodes;
         s << "  section: " << getSectionProperties() << std::endl;
         s << "  coordTransf: " << theCoordTransf->getClassName() << std::endl;
-        s << "  rho: " << getRho() << "  cMass: " << cMass << std::endl;
+        s << "  rho: " << getRho()
+	  << "  cMass: " << cMass << std::endl;
         // determine resisting forces in global system
         s << "  resisting force: " << this->getResistingForce() << std::endl;
     }
