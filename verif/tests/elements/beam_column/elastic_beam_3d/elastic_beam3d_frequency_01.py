@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-'''3D Timoshenko beam natural vibration frequencies.'''
+'''3D elastic beam natural vibration frequencies.'''
 
 __author__= "Luis C. Pérez Tato (LCPT) and Ana Ortega (AOO)"
 __copyright__= "Copyright 2026, LCPT and AOO"
