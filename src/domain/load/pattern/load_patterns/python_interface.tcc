@@ -27,9 +27,18 @@ class_<XC::EarthquakePattern , bases<XC::EQBasePattern>, boost::noncopyable >("E
 
 class_<XC::UniformExcitation, bases<XC::EarthquakePattern>, boost::noncopyable >("UniformExcitation", no_init)
   .add_property("motionRecord", make_function( &XC::UniformExcitation::getGroundMotionRecord, return_internal_reference<>()),"Ground motion data.")
-  .add_property("dof", &XC::UniformExcitation::getDof, &XC::UniformExcitation::setDof,"the dof corresponding to the ground motion.")
-  .add_property("initialVelocity", &XC::UniformExcitation::getInitialVelocity, &XC::UniformExcitation::setInitialVelocity,"the initial velocity, should be neg of ug dot(0).")
-  .add_property("factor", &XC::UniformExcitation::getFactor, &XC::UniformExcitation::setFactor,"signal multiplication factor.")
+  // Degree of freedom.
+  .def("setDof", &XC::UniformExcitation::setDof,"Set the dof corresponding to the ground motion.")
+  .def("getDof", &XC::UniformExcitation::getDof,"Get the dof corresponding to the ground motion.")
+  .add_property("dof", &XC::UniformExcitation::getDof, &XC::UniformExcitation::setDof,"Get/set the dof corresponding to the ground motion.")
+  // Initial velocity.
+  .add_property("setInitialVelocity", &XC::UniformExcitation::setInitialVelocity,"Sset the initial velocity, should be neg of ug dot(0).")
+  .add_property("getInitialVelocity", &XC::UniformExcitation::getInitialVelocity,"Get the initial velocity, should be neg of ug dot(0).")
+  .add_property("initialVelocity", &XC::UniformExcitation::getInitialVelocity, &XC::UniformExcitation::setInitialVelocity,"Get/set the initial velocity, should be neg of ug dot(0).")
+  // Factor applied to the signal.
+  .def("setFactor", &XC::UniformExcitation::setFactor,"Set the signal multiplication factor.")
+  .def("getFactor", &XC::UniformExcitation::getFactor,"Get the signal multiplication factor.")
+  .add_property("factor", &XC::UniformExcitation::getFactor, &XC::UniformExcitation::setFactor,"Get/set the signal multiplication factor.")
   ;
 
 class_<XC::MultiSupportPattern, bases<XC::EQBasePattern>, boost::noncopyable >("MultiSupportPattern", no_init);
