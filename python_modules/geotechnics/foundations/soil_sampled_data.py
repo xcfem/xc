@@ -1087,8 +1087,9 @@ class SoilSampledData(soil_layers.SoilLayers):
             soilCu= self.getCohesionAtDepth(depth)
             pult, y50= pytzqzf.get_py_param(pyDepth= depth, phi= soilPhi, cu= soilCu, sigV= sigV, b= pileDiameter, tribLength= tributaryLength, puSwitch= self.puSwitch, kSwitch= self.kSwitch, gwtSwitch= gwtSwitch)
         else: # it's a rock.
-            y50= self.rock_py50 # horizontal displacement corresponding to one-half the ultimate 
-                                # soil resistance for rocks.
+            y50= self.rock_py50 # horizontal displacement corresponding to
+                                # one-half the ultimate soil resistance
+                                # for rocks.
             kh= self.getKhAtDepth(depth)
             pult= 2*y50*kh # Assume elastic response until yield.
         assert (pult>0)
@@ -1116,8 +1117,9 @@ class SoilSampledData(soil_layers.SoilLayers):
             if(sampled_tult_data is not None):
                 tult= sampled_tult_data
         else: # it's a rock.
-            tz50= self.rock_tz50 # vertical displacement corresponding to one-half the ultimate 
-                                # skin friction resistance for rocks.
+            tz50= self.rock_tz50 # vertical displacement corresponding to
+                                 # one-half the ultimate skin friction
+                                 # resistance for rocks.
             tult= self.getPileSkinFrictionBearingCapacityAtDepth(depth, characteristic= True)*tributaryLength
         assert (tult>0)
         assert (tz50>0)
