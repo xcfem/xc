@@ -4,6 +4,11 @@ called "Muros Pantalla" of the CYPE Ingenieros program.
 
 See: https://info.cype.com/es/tema/muros-pantalla/
 '''
+# Workaround to avoid MPI_Init to hang due to the problem explained
+# here: https://bugs.launchpad.net/ubuntu/+source/hwloc/+bug/2162940?comments=all
+import os
+os.environ.setdefault("HWLOC_COMPONENTS", "-gl")
+# End of the workaround.
 
 import math
 import geom
@@ -88,13 +93,11 @@ pileWall= pw.PileWall(pileSection= pileSection, soilLayersDepths= soilLayersDept
 pileWall.genMesh()
 
 
-print('A')
 # Solve
 lmsg.setLevel(lmsg.INFO) # print excavation level at each step.
 reactionCheckTolerance= 1e-5
 pileWall.solve(excavationSide= 'left', convergenceTestTol= 1e-5, reactionCheckTolerance= reactionCheckTolerance, krylov= True, logDepth= False)
 
-print('B')
 # Apply surcharge.
 qd= gammaQ/gammaG*1500*g
 Q= -pileSpacing*3000.0*g
