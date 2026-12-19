@@ -9,7 +9,7 @@ __version__= "3.0"
 __email__= "l.pereztato@ciccp.es ana.ortega@ciccp.es"
 
 
-silent= False
+silent= True
 
 import os
 # Workaround to avoid MPI_Init to hang due to the problem explained
