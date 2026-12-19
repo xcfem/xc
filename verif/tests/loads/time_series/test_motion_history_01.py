@@ -1,9 +1,6 @@
 # -*- coding: utf-8 -*-
 '''Trivial check for PenaltyNewmarkKrylovNewtonMUMPS solution procedure.'''
 
-from __future__ import division
-from __future__ import print_function
-
 __author__= "Luis C. Pérez Tato (LCPT)"
 __copyright__= "Copyright 2017, LCPT"
 __license__= "GPL"
@@ -11,6 +8,12 @@ __version__= "3.0"
 __email__= "l.pereztato@gmail.com"
 
 import os
+
+# Workaround to avoid MPI_Init to hang due to the problem explained
+# here: https://bugs.launchpad.net/ubuntu/+source/hwloc/+bug/2162940?comments=all
+os.environ.setdefault("HWLOC_COMPONENTS", "-gl")
+# End of the workaround.
+
 import math
 import xc
 import numpy as np
