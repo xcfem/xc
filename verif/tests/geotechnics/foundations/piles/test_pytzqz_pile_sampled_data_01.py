@@ -8,9 +8,14 @@ __license__= "GPL"
 __version__= "3.0"
 __email__= "l.pereztato@ciccp.es ana.ortega@ciccp.es"
 
-silent= True
+
+silent= False
 
 import os
+# Workaround to avoid MPI_Init to hang due to the problem explained
+# here: https://bugs.launchpad.net/ubuntu/+source/hwloc/+bug/2162940?comments=all
+os.environ.setdefault("HWLOC_COMPONENTS", "-gl")
+# End of the workaround.
 import math
 import json
 import geom
@@ -285,7 +290,7 @@ if(not silent):
     print('ratio4= ', ratio4)
     
 fname= os.path.basename(__file__)
-if abs(ratio1)<1e-15 and abs(ratio2)<1e-12 and abs(ratio3)<1e-15 and abs(ratio4)<1e-12:
+if abs(ratio1)<1e-15 and abs(ratio2)<1e-12 and abs(ratio3)<1e-12 and abs(ratio4)<1e-12:
     print('test '+fname+': ok.')
 else:
     lmsg.error(fname+' ERROR.')
