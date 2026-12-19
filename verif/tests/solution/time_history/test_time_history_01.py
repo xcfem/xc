@@ -38,7 +38,7 @@ from model import predefined_spaces
 from materials import typical_materials
 from solution import predefined_solutions
 from solution import transient
-from scipy.integrate import trapz
+from scipy.integrate import trapezoid
 from misc_utils import log_messages as lmsg
 
 pth= os.path.dirname(__file__)
@@ -208,10 +208,10 @@ for readed,computed in zip(openSeesRBase,rBase):
     ratioT+= diffT**2
     
 
-RxArea= trapz(Rx, x=t)
-errRx= trapz(diffRx, x=t)
-RzArea= trapz(Rz, x=t)
-errRz= trapz(diffRz, x=t)
+RxArea= trapezoid(Rx, x=t)
+errRx= trapezoid(diffRx, x=t)
+RzArea= trapezoid(Rz, x=t)
+errRz= trapezoid(diffRz, x=t)
 # print('RxArea= ', RxArea, 'errRx= ',errRx)
 # print('RzArea= ', RzArea,'errRz= ',errRz)
 
