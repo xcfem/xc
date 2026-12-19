@@ -96,6 +96,7 @@ packages_python="\
     python3-pandas       \
     python3-sklearn      \
     python3-flatlatex    \
+    python3-colorama     \
     python3-pip"
 sudo apt-get install -y $packages_python
 
