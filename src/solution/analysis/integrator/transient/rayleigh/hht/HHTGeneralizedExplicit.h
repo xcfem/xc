@@ -86,6 +86,9 @@ class HHTGeneralizedExplicit: public HHTBaseAlphaF
     HHTGeneralizedExplicit(SolutionStrategy *,double alphaI, double alphaF, double beta, double gamma);
     HHTGeneralizedExplicit(SolutionStrategy *,double alphaI, double alphaF, double beta, double gamma,const RayleighDampingFactors &rF);
     Integrator *getCopy(void) const;
+
+    int sendData(Communicator &comm);
+    int recvData(const Communicator &);
   public:
     
     // methods which define what the FE_Element and DOF_Groups add
