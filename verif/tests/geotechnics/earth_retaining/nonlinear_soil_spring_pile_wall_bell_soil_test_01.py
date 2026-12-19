@@ -5,6 +5,12 @@
     https://abhashacharya.com.np/wp-content/uploads/2021/05/Sheet-Piles-with-Numericals.pdf
 '''
 
+# Workaround to avoid MPI_Init to hang due to the problem explained
+# here: https://bugs.launchpad.net/ubuntu/+source/hwloc/+bug/2162940?comments=all
+import os
+os.environ.setdefault("HWLOC_COMPONENTS", "-gl")
+# End of the workaround.
+
 import math
 from geotechnics import earth_pressure
 from scipy.constants import g
