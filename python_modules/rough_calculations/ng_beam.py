@@ -4,7 +4,7 @@
 from __future__ import division
 
 import numpy as np
-import scipy.integrate
+from scipy.integrate import trapezoid
 
 
 class Beam(object):
@@ -70,7 +70,7 @@ class Beam(object):
         '''
         x= self.samplePoints(x0= x0, x1= x1)
         y= self.computeCurvature(xi= x, M=M)
-        return scipy.integrate.trapz(y, x)
+        return trapezoid(y, x)
     
     def computeIncThetaValues(self, xi, M):
         ''' Compute the increment of rotation values in sample points.
@@ -110,7 +110,7 @@ class Beam(object):
             total-= self.computeIncTheta(xA, x, M= M)
             first_integral.append(total)
             xA= x
-        return scipy.integrate.trapz(first_integral, xi)
+        return trapezoid(first_integral, xi)
     
     def computeIncDeflectionValues(self, xi, M):
         ''' Compute increment of deflection between x0 and x1.
