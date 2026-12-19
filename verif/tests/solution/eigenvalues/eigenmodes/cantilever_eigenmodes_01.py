@@ -1,20 +1,17 @@
 # -*- coding: utf-8 -*-
 ''' Taken from example A47 of the SOLVIA Verification Manual.'''
 
-from __future__ import print_function
-
-import xc
-
-from model import predefined_spaces
-from solution import predefined_solutions
-from materials import typical_materials
-import math
-
 __author__= "Luis C. Pérez Tato (LCPT)"
 __copyright__= "Copyright 2014, LCPT"
 __license__= "GPL"
 __version__= "3.0"
 __email__= "l.pereztato@gmail.com"
+
+import xc
+from model import predefined_spaces
+from solution import predefined_solutions
+from materials import typical_materials
+import math
 
 L= 1 # Cantilever length in meters
 b= 0.05 # Cross section width in meters
@@ -24,7 +21,7 @@ I= 1/12.0*b*h**3 # Moment of inertia in m4
 theta= math.radians(30)
 E= 2.0E11 # Elastic modulus in N/m2
 dens= 7800 # Steel density in kg/m3
-m= A*dens
+m= A*dens # linear density.
 
 NumDiv= 10
 # Problem type
@@ -40,13 +37,13 @@ scc= typical_materials.defElasticSection2d(preprocessor, "scc",A,E,I)
 lin= modelSpace.newLinearCrdTransf("lin")
 
 # Seed element definition
-seedElemHandler= preprocessor.getElementHandler.seedElemHandler
-seedElemHandler.defaultMaterial= scc.name
-seedElemHandler.defaultTransformation= lin.name
-beam2d= seedElemHandler.newElement("ElasticBeam2d")
+modelSpace.setDefaultMaterial(scc)
+modelSpace.setDefaultCoordTransf(lin)
+beam2d= modelSpace.newSeedElement("ElasticBeam2d")
 beam2d.h= h
-beam2d.rho= m
+beam2d.rho= m # linear density.
 
+# Problem geometry.
 pt1= modelSpace.newKPoint(0.0,0.0,0.0)
 pt2= modelSpace.newKPoint(L*math.cos(theta),L*math.sin(theta),0.0)
 l= modelSpace.newLine(pt1,pt2)
@@ -57,12 +54,8 @@ setTotal= preprocessor.getSets.getSet("total")
 setTotal.genMesh(xc.meshDir.I)
 
 # Constraints
-constraints= preprocessor.getBoundaryCondHandler
-
 constrainedNodeTag= pt1.getNode().tag
-spc= constraints.newSPConstraint(constrainedNodeTag,0,0.0) # Node 2,gdl 0
-spc= constraints.newSPConstraint(constrainedNodeTag,1,0.0) # Node 2,gdl 1
-spc= constraints.newSPConstraint(constrainedNodeTag,2,0.0) # Node 2,gdl 2
+modelSpace.fixNode('000', constrainedNodeTag)
 
 
 # Solution procedure

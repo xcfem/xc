@@ -48,7 +48,7 @@ n2= modelSpace.newNode(l,0)
 lin= modelSpace.newLinearCrdTransf("lin")
 
 ## Seed element
-modelSpace.setElementDimension(2) # Bars defined in a three dimensional space.
+modelSpace.setElementDimension(2) # Bars defined in a two-dimensional space.
 modelSpace.setDefaultMaterial(scc)
 modelSpace.setDefaultCoordTransf(lin)
 beam2d= modelSpace.newElement("ElasticBeam2d", [n1.tag, n2.tag])

@@ -276,22 +276,22 @@ int XC::ElasticTimoshenkoBeam2d::addInertiaLoadToUnbalance(const Vector &accel)
   {
     // check for quick return
     const double rho= getRho();
-    if (rho == 0.0)
-        return 0;
-    
-    // assemble Raccel vector
-    const Vector &Raccel1 = theNodes[0]->getRV(accel);
-    const Vector &Raccel2 = theNodes[1]->getRV(accel);
-    static Vector Raccel(6);
-    for (int i=0; i<3; i++)
+    if(rho != 0.0)
       {
-        Raccel(i)   = Raccel1(i);
-        Raccel(i+3) = Raccel2(i);
+    
+	// assemble Raccel vector
+	const Vector &Raccel1 = theNodes[0]->getRV(accel);
+	const Vector &Raccel2 = theNodes[1]->getRV(accel);
+	static Vector Raccel(6);
+	for (int i=0; i<3; i++)
+	  {
+	    Raccel(i)   = Raccel1(i);
+	    Raccel(i+3) = Raccel2(i);
+	  }
+    
+	// want to add ( - fact * M R * accel ) to unbalance
+	theLoad.addMatrixVector(1.0, M, Raccel, -1.0);
       }
-    
-    // want to add ( - fact * M R * accel ) to unbalance
-    theLoad.addMatrixVector(1.0, M, Raccel, -1.0);
-    
     return 0;
   }
 
@@ -330,6 +330,10 @@ const XC::Vector &XC::ElasticTimoshenkoBeam2d::getResistingForce(void) const
     // determine resisting forces in global system
     theVector.addMatrixTransposeVector(0.0, Tgl, ql, 1.0);
     
+    const double rho= getRho();
+    if(rho != 0.0)
+      theVector.addVector(1.0, theLoad, -1.0);
+
     if(isDead())
       theVector*=dead_srf;
 
@@ -342,28 +346,29 @@ const XC::Vector &XC::ElasticTimoshenkoBeam2d::getResistingForceIncInertia(void)
     // first get the resisting forces
     theVector = this->getResistingForce();
     
-    // subtract external load
-    theVector.addVector(1.0, theLoad, -1.0);
+    // theLoad is not subtracted here: getResistingForce() above already
+    // subtracts it whenever rho != 0, and it holds only the ground-motion
+    // inertia load -M*R*ag (non-zero only when rho != 0). A second
+    // subtraction drives the element mass with 2*ag under UniformExcitation.
     
     // add the damping forces from rayleigh damping
     if(!rayFactors.nullValues())
       theVector.addVector(1.0, this->getRayleighDampingForces(), 1.0);
     
-    // check for quick return
     const double rho= getRho();
-    if (rho == 0.0)
-        return theVector;
-    
-    // add inertia forces from element mass
-    const Vector &accel1 = theNodes[0]->getTrialAccel();
-    const Vector &accel2 = theNodes[1]->getTrialAccel();
-    static Vector accel(6);
-    for (int i=0; i<3; i++)
+    if(rho != 0.0)
       {
-        accel(i)   = accel1(i);
-        accel(i+3) = accel2(i);
+	// add inertia forces from element mass
+	const Vector &accel1 = theNodes[0]->getTrialAccel();
+	const Vector &accel2 = theNodes[1]->getTrialAccel();
+	static Vector accel(6);
+	for (int i=0; i<3; i++)
+	  {
+	    accel(i)   = accel1(i);
+	    accel(i+3) = accel2(i);
+	  }
+	theVector.addMatrixVector(1.0, M, accel, 1.0);
       }
-    theVector.addMatrixVector(1.0, M, accel, 1.0);
     
     if(isDead())
       theVector*=dead_srf;
@@ -435,7 +440,8 @@ void XC::ElasticTimoshenkoBeam2d::Print(std::ostream &s, int flag) const
         s << "\tConnected Nodes: " << theNodes;
         s << "  section: " << getSectionProperties() << std::endl;
         s << "  coordTransf: " << theCoordTransf->getClassName() << std::endl;
-        s << "  rho: " << getRho() << "  cMass: " << cMass << std::endl;
+        s << "  rho: " << getRho()
+	  << "  cMass: " << cMass << std::endl;
         // determine resisting forces in global system
         s << "  resisting force: " << this->getResistingForce() << std::endl;
     }

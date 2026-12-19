@@ -24,7 +24,7 @@ E= 2.0E11 # Elastic modulus N/m2
 nu= 0.3 # Poisson's ratio
 G= E/(2*(1+nu)) # Shear modulus
 dens= 7800 # Steel density kg/m3
-m= A*dens
+m= A*dens # linear density.
 
 NumDiv= 10
 # Problem type
@@ -42,20 +42,18 @@ scc= typical_materials.defElasticSection3d(preprocessor, "scc",A,E,G,I,I,J)
 # Geometric transformation(s)
 lin= modelSpace.newLinearCrdTransf("lin",xc.Vector([0,0,1]))
 # Seed element definition
-seedElemHandler= preprocessor.getElementHandler.seedElemHandler
-seedElemHandler.defaultMaterial= scc.name
-seedElemHandler.defaultTransformation= lin.name
-beam3d= seedElemHandler.newElement("ElasticBeam3d")
-beam3d.rho= m
+modelSpace.setDefaultMaterial(scc)
+modelSpace.setDefaultCoordTransf(lin)
+beam3d= modelSpace.newSeedElement("ElasticBeam3d")
+beam3d.rho= m # linear density.
 
-
-points= preprocessor.getMultiBlockTopology.getPoints
+# Problem geometry.
 pt1= modelSpace.newKPoint(0.0,0.0,0.0)
 pt2= modelSpace.newKPoint(L*math.cos(theta),L*math.sin(theta),0.0)
 l= modelSpace.newLine(pt1,pt2)
 l.nDiv= NumDiv
 
-
+# Generate mesh.
 setTotal= preprocessor.getSets.getSet("total")
 setTotal.genMesh(xc.meshDir.I)
 
@@ -63,15 +61,7 @@ tagN1= pt1.getNode().tag
 tagN2= pt2.getNode().tag
 
 # Constraints
-constraints= preprocessor.getBoundaryCondHandler
-
-spc= constraints.newSPConstraint(tagN1,0,0.0) # gdl 0
-spc= constraints.newSPConstraint(tagN1,1,0.0) # gdl 1
-spc= constraints.newSPConstraint(tagN1,2,0.0) # gdl 2
-spc= constraints.newSPConstraint(tagN1,3,0.0) # gdl 0
-spc= constraints.newSPConstraint(tagN1,4,0.0) # gdl 1
-spc= constraints.newSPConstraint(tagN1,5,0.0) # gdl 2
-
+modelSpace.fixNode('000_000', tagN1)
 
 # Solution procedure
 analysis= predefined_solutions.frequency_analysis(feProblem)
@@ -81,8 +71,6 @@ eig1= analysis.getEigenvalue(1)
 omega= eig1**0.5
 T= 2*math.pi/omega
 fcalc= 1/T
-
-
 
 lambdA= 1.87510407
 fteor= lambdA**2/(2*math.pi*L**2)*math.sqrt(E*I/m)
@@ -94,7 +82,7 @@ print("T= ",(T))
 print("fcalc= ",(fcalc))
 print("fteor= ",(fteor))
 print("ratio1= ",(ratio1))
-   '''
+'''
 
 import os
 from misc_utils import log_messages as lmsg

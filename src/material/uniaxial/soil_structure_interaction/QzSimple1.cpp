@@ -49,6 +49,7 @@
 #include <cmath>
 #include "material/uniaxial/soil_structure_interaction/QzSimple1.h"
 #include <utility/matrix/Vector.h>
+#include "utility/utils/misc_utils/colormod.h"
 
 
 
@@ -56,16 +57,13 @@
 const int QZmaxIterations= 20;
 const double QZtolerance= 1.0e-12;
 
-/////////////////////////////////////////////////////////////////////
-//        Constructor with data
-
+//! @brief Constructor with data
 XC::QzSimple1::QzSimple1(int tag, int qzChoice, double Q_ult, double z_50,
                                  double suctionRatio, double dash_pot)
   :PQyzBase(tag,MAT_TAG_QzSimple1,qzChoice,Q_ult,z_50,dash_pot),suction(suctionRatio)
   {
-    // Initialize QzSimple variables and history variables
-    this->revertToStart();
-    initialTangent= T.tang();
+    // Initialize QzSimple variables and history variables.
+    this->initialize();
   }
 
 //! @brief Constructor.
@@ -82,7 +80,6 @@ XC::QzSimple1::QzSimple1(int tag, int classtag)
     // these values don't change
   }
 
-/////////////////////////////////////////////////////////////////////
 //! @brief Default constructor
 XC::QzSimple1::QzSimple1(void)
   :PQyzBase(0,MAT_TAG_QzSimple1),suction(0.0)
@@ -96,6 +93,12 @@ XC::QzSimple1::QzSimple1(void)
     // these values don't change
   }
 
+//! @brief Initial values for the material state variables.
+void XC::QzSimple1::initialize(void)
+  {
+    this->revertToStart();
+    this->initialTangent= this->T.tang();
+  }
 
 /////////////////////////////////////////////////////////////////////
 void XC::QzSimple1::getGap(double zlast, double dz, double dz_old)
@@ -492,9 +495,9 @@ double XC::QzSimple1::getDampTangent(void) const
 void XC::QzSimple1::set_suction(const double &s)
   {
     if((s<0.0) or (s>0.1))
-      std::clog << getClassName() << "::" << __FUNCTION__
+      std::clog << Color::red << getClassName() << "::" << __FUNCTION__
 	        << "; the value of suction must be 0.0 to 0.1."
-	        << std::endl;
+	        << Color::def << std::endl;
     suction= s;
   }
 
@@ -536,7 +539,9 @@ int XC::QzSimple1::revertToStart(void)
     if(suction > 0.1)
       {
         suction= 0.1;
-        std::cerr << "XC::QzSimple1::QzSimple1 -- setting suction to max value of 0.1\n";
+        std::clog << Color::yellow << getClassName() << "::"<< __FUNCTION__
+		  << "; WARNING: setting suction to max value of 0.1"
+	          << Color::def << std::endl;
       }
 
     // Only allow zero or positive dashpot values
@@ -547,8 +552,15 @@ int XC::QzSimple1::revertToStart(void)
     //
     if(matCapacity <= 0.0 || v50 <= 0.0)
       {
-        std::cerr << "XC::QzSimple1::QzSimple1 -- only accepts positive nonzero Qult and z50\n";
-        exit(-1);
+	std::cerr << Color::red << getClassName() << "::"<< __FUNCTION__
+	          << "; only accepts positive nonzero Qult and z50"
+		  << std::endl 
+		  << "Qult: " << matCapacity
+		  << " z50: " << v50
+		  << "tzType: " << soilType
+		  << Color::def << std::endl;
+
+	exit(-1);
       }
 
     // Initialize variables for Near Field rigid-plastic spring
@@ -573,8 +585,9 @@ int XC::QzSimple1::revertToStart(void)
       }
     else
       {
-        std::cerr << getClassName() << "::" << __FUNCTION__
-	          << "; only accepts QzType of 1 or 2\n";
+        std::cerr << Color::red << getClassName() << "::" << __FUNCTION__
+	          << "; only accepts QzType of 1 or 2"
+		  << Color::def << std::endl;
         exit(-1);
       }
 
@@ -646,7 +659,9 @@ int XC::QzSimple1::sendSelf(Communicator &comm)
 
     res+= comm.sendIdData(getDbTagData(),dataTag);
     if(res < 0)
-      std::cerr << getClassName() << "sendSelf() - failed to send data\n";
+      std::cerr << Color::red << getClassName() << "::"<< __FUNCTION__
+		<< "; failed to send data."
+	        << Color::def << std::endl;
     return res;
   }
 
@@ -658,12 +673,16 @@ int XC::QzSimple1::recvSelf(const Communicator &comm)
     int res= comm.receiveIdData(getDbTagData(),dataTag);
 
     if(res<0)
-      std::cerr << getClassName() << "::recvSelf - failed to receive ids.\n";
+      std::cerr << Color::red << getClassName() << "::"<< __FUNCTION__
+		<< "; failed to receive ids."
+	        << Color::def << std::endl;
     else
       {
         res+= recvData(comm);
         if(res<0)
-          std::cerr << getClassName() << "::recvSelf - failed to receive data.\n";
+          std::cerr << Color::red << getClassName() << "::"<< __FUNCTION__
+		    << "; failed to receive data."
+		    << Color::def << std::endl;
       }
     return res;
   }

@@ -61,6 +61,8 @@ python tests/utility/misc_utils/test_xc_json_03.py
 python tests/utility/misc_utils/test_xc_json_04.py
 python tests/utility/misc_utils/test_xc_json_05.py
 python tests/utility/misc_utils/test_xc_json_06.py
+python tests/utility/matrix/test_matrix_vector_otherfact.py
+
 echo "$BLEU" "  Config tests." "$NORMAL"
 python tests/utility/config/test_project_dir_tree_01.py
 echo "$BLEU" "  Geometry tests." "$NORMAL"
@@ -94,12 +96,15 @@ python tests/utility/geom/lines/line2d_test_01.py
 python tests/utility/geom/lines/line2d_test_02.py
 python tests/utility/geom/lines/line2d_test_03.py
 python tests/utility/geom/lines/line2d_test_04.py
+python tests/utility/geom/lines/line2d_test_05.py
+python tests/utility/geom/lines/line2d_test_06.py
 python tests/utility/geom/lines/line3d_test_01.py
 python tests/utility/geom/lines/line3d_test_02.py
 python tests/utility/geom/lines/line3d_test_03.py
 python tests/utility/geom/lines/line3d_test_04.py
 python tests/utility/geom/lines/line3d_test_05.py
 python tests/utility/geom/lines/line3d_test_06.py
+python tests/utility/geom/lines/line3d_test_07.py
 python tests/utility/geom/lines/line2d_intersection_test.py
 python tests/utility/geom/lines/line_intersection_test.py
 python tests/utility/geom/lines/line_segment_intersection_test.py
@@ -110,12 +115,14 @@ python tests/utility/geom/segments/segment2d_test_02.py
 python tests/utility/geom/segments/segment2d_test_03.py
 python tests/utility/geom/segments/segment2d_test_04.py
 python tests/utility/geom/segments/segment2d_test_05.py
+python tests/utility/geom/segments/segment2d_test_06.py
 python tests/utility/geom/segments/segment2d_connect_01.py
 python tests/utility/geom/segments/segment2d_connect_02.py
 python tests/utility/geom/segments/segment3d_test_00.py
 python tests/utility/geom/segments/segment3d_test_01.py
 python tests/utility/geom/segments/segment3d_test_02.py
 python tests/utility/geom/segments/segment3d_test_03.py
+python tests/utility/geom/segments/segment3d_test_04.py
 python tests/utility/geom/segments/segment3d_connect_01.py
 python tests/utility/geom/segments/segment3d_connect_02.py
 echo "$BLEU" "    Polylines." "$NORMAL"
@@ -298,6 +305,7 @@ echo "$BLEU" "    Mechanical properties." "$NORMAL"
 python tests/utility/geom/mass_properties/test_centroid_01.py
 python tests/utility/geom/mass_properties/test_steiner_01.py
 python tests/utility/geom/mass_properties/principal_axes_of_inertia_2d_test_01.py
+python tests/utility/geom/mass_properties/principal_axes_of_inertia_2d_test_02.py
 echo "$BLEU" "    DXF reading/writing." "$NORMAL"
 python tests/utility/geom/dxf/ezdxf_test_01.py
 python tests/utility/geom/dxf/dxf_export_test_01.py
@@ -322,6 +330,7 @@ python tests/actions/earth_pressure/culmann_method_test_01.py
 python tests/actions/earth_pressure/culmann_method_test_02.py
 python tests/actions/earth_pressure/culmann_method_test_03.py
 python tests/actions/earth_pressure/test_embankment_weight_distr.py
+python tests/actions/earth_pressure/test_earth_pressure_line_load.py
 python tests/actions/earth_pressure/test_earth_pressure_point_load.py
 python tests/actions/earth_pressure/test_boussinesq_earth_pressure_01.py
 python tests/actions/earth_pressure/test_boussinesq_earth_pressure_02.py
@@ -523,6 +532,8 @@ python tests/elements/beam_column/elastic_beam_2d/elastic_beam2d_deformation_pla
 python tests/elements/beam_column/elastic_beam_2d/elastic_beam2d_frequency_01.py
 python tests/elements/beam_column/elastic_beam_2d/test_beam2d_tributary_lengths_01.py
 python tests/elements/beam_column/elastic_beam_2d/elastic_beam2d_release_node_01.py
+python tests/elements/beam_column/elastic_beam_2d/test_elastic_beam2d_ground_motion_01.py
+python tests/elements/beam_column/elastic_beam_2d/test_elastic_beam2d_ground_motion_02.py
 echo "$BLEU" "    Elastic beam-column 3D tests." "$NORMAL"
 python tests/elements/beam_column/elastic_beam_3d/cantilever3d_01.py
 python tests/elements/beam_column/elastic_beam_3d/cantilever3d_02.py
@@ -552,13 +563,21 @@ python tests/elements/beam_column/elastic_beam_3d/elastic_beam3d_deformation_pla
 python tests/elements/beam_column/elastic_beam_3d/test_beam3d_tributary_lengths_01.py
 python tests/elements/beam_column/elastic_beam_3d/elastic_beam3d_release_node_01.py
 python tests/elements/beam_column/elastic_beam_3d/elastic_beam3d_release_node_02.py
+python tests/elements/beam_column/elastic_beam_3d/elastic_beam3d_frequency_01.py
+python tests/elements/beam_column/elastic_beam_3d/test_elastic_beam3d_ground_motion_01.py
+python tests/elements/beam_column/elastic_beam_3d/test_elastic_beam3d_ground_motion_02.py
 echo "$BLEU" "    Timoshenko beam 2D tests." "$NORMAL"
-python tests/elements/beam_column/timoshenko_beam2d_test1.py
-python tests/elements/beam_column/timoshenko_beam2d_sign_criteria_01.py
+python tests/elements/beam_column/timoshenko_beam_2d/timoshenko_beam2d_test1.py
+python tests/elements/beam_column/timoshenko_beam_2d/timoshenko_beam2d_sign_criteria_01.py
+python tests/elements/beam_column/timoshenko_beam_2d/timoshenko_beam2d_frequency_01.py
+python tests/elements/beam_column/timoshenko_beam_2d/test_timoshenko_beam2d_ground_motion_01.py
+python tests/elements/beam_column/timoshenko_beam_2d/test_timoshenko_beam2d_ground_motion_02.py
 echo "$BLEU" "    Timoshenko beam 3D tests." "$NORMAL"
-python tests/elements/beam_column/timoshenko_beam3d_sign_criteria_01.py
-python tests/elements/beam_column/timoshenko_beam3d_test1.py
-python tests/elements/beam_column/timoshenko_beam3d_test2.py
+python tests/elements/beam_column/timoshenko_beam_3d/timoshenko_beam3d_sign_criteria_01.py
+python tests/elements/beam_column/timoshenko_beam_3d/timoshenko_beam3d_test1.py
+python tests/elements/beam_column/timoshenko_beam_3d/timoshenko_beam3d_test2.py
+python tests/elements/beam_column/timoshenko_beam_3d/test_timoshenko_beam3d_ground_motion_01.py
+python tests/elements/beam_column/timoshenko_beam_3d/test_timoshenko_beam3d_ground_motion_02.py
 echo "$BLEU" "    Force beam-column 2D tests." "$NORMAL"
 python tests/elements/beam_column/force_beam_column_2d/test_force_beam_column_2d_01.py
 python tests/elements/beam_column/force_beam_column_2d/test_force_beam_column_2d_02.py
@@ -747,6 +766,7 @@ echo "$BLEU" "  Soil subgrade reaction." "$NORMAL"
 python tests/sample_problems/soil_subgrade_reaction/test_winkler.py
 python tests/sample_problems/soil_subgrade_reaction/test_quasi_winkler.py
 python tests/sample_problems/soil_subgrade_reaction/test_foundation_slab.py
+python tests/sample_problems/soil_subgrade_reaction/test_laterally_loaded_pile_foundation.py
 echo "$BLEU" "  Earth retaining." "$NORMAL"
 python tests/sample_problems/earth_retaining/test_rail_retaining_wall.py
 echo "$BLEU" "  Composite structures tests." "$NORMAL"
@@ -803,6 +823,8 @@ python tests/solution/eigenvalues/eigenmodes/cantilever_eigenmodes_07.py
 python tests/solution/eigenvalues/eigenmodes/cantilever_eigenmodes_08.py
 python tests/solution/eigenvalues/eigenmodes/cantilever_eigenmodes_09.py
 python tests/solution/eigenvalues/eigenmodes/cantilever_eigenmodes_10.py
+python tests/solution/eigenvalues/eigenmodes/cantilever_eigenmodes_11.py
+python tests/solution/eigenvalues/eigenmodes/cantilever_eigenmodes_12.py
 echo "$BLEU" "    Modal analysis tests." "$NORMAL"
 python tests/solution/eigenvalues/modal_analysis/modal_analysis_test_01.py
 python tests/solution/eigenvalues/modal_analysis/modal_analysis_test_02.py
@@ -843,15 +865,20 @@ python tests/solution/geom_nl/crisfield_1_2_example_displacement_control.py
 
 ## Time history.
 echo "$BLEU" "  Time history solution tests." "$NORMAL"
+python tests/solution/time_history/compute_rayleigh_coefficients.py
 python tests/solution/time_history/test_time_history_00.py
 python tests/solution/time_history/test_time_history_01.py
+python tests/solution/time_history/test_time_history_02.py
+python tests/solution/time_history/test_time_history_03.py
+python tests/solution/time_history/test_hht_integrator_01.py
 python tests/solution/time_history/test_pseudo_time_history.py
 
 ## Ground motion.
-echo "$BLEU" "  Ground motion solution tests." "$NORMAL"
-python tests/solution/ground_motion/elastic_response_spectra.py
-python tests/solution/ground_motion/test_sdof_response_01.py
-python tests/solution/ground_motion/test_sdof_response_02.py
+echo "$BLEU" "    Ground motion solution tests." "$NORMAL"
+python tests/solution/time_history/ground_motion/elastic_response_spectra.py
+python tests/solution/time_history/ground_motion/test_sdof_response_01.py
+python tests/solution/time_history/ground_motion/test_sdof_response_02.py
+python tests/solution/time_history/ground_motion/test_pile_damping.py
 
 ## Convergence tests.
 echo "$BLEU" "  Convergence tests." "$NORMAL"
@@ -1143,13 +1170,15 @@ python tests/constraints/skew_constraints/test_symmetry_constraint_02.py
 python tests/constraints/skew_constraints/test_symmetry_constraint_03.py
 python tests/constraints/skew_constraints/test_symmetry_constraint_04.py
 python tests/constraints/skew_constraints/test_symmetry_constraint_05.py
+echo "$BLEU" "  Shallow foundation constraints tests." "$NORMAL"
+python tests/constraints/shallow_foundation/test_shallow_elastic_foundation_01.py
+python tests/constraints/shallow_foundation/test_shallow_elastic_foundation_02.py
+python tests/constraints/shallow_foundation/test_shallow_inelastic_foundation_01.py
 echo "$BLEU" "  Misc. freedom constraints tests." "$NORMAL"
 python tests/constraints/test_elastic_bearing_01.py
 python tests/constraints/test_elastic_bearing_02.py
 python tests/constraints/test_elastic_bearing_03.py
 python tests/constraints/test_elastic_bearing_04.py
-python tests/constraints/test_elastic_foundation_01.py
-python tests/constraints/test_elastic_foundation_02.py
 python tests/constraints/test_huge_beam.py
 python tests/constraints/test_huge_truss.py
 python tests/constraints/test_fulcrum_01.py
@@ -1175,6 +1204,7 @@ python tests/loads/time_series/test_triang_01.py
 python tests/loads/time_series/test_rectang_01.py
 python tests/loads/time_series/test_pulse_01.py
 echo "$BLEU" "    Ground motion time series tests." "$NORMAL"
+python tests/loads/time_series/test_motion_history_01.py
 python tests/loads/time_series/test_ground_motion_01.py
 python tests/loads/time_series/test_ground_motion_02.py
 python tests/loads/time_series/test_ground_motion_03.py
@@ -1451,7 +1481,6 @@ python tests/materials/xc_materials/uniaxial/soil_structure_interaction/test_ey_
 python tests/materials/xc_materials/uniaxial/soil_structure_interaction/test_ey_basic_material_02.py
 python tests/materials/xc_materials/uniaxial/soil_structure_interaction/test_ey_basic_material_03.py
 python tests/materials/xc_materials/uniaxial/soil_structure_interaction/test_ey_basic_material_04.py
-python tests/materials/xc_materials/uniaxial/soil_structure_interaction/py_simple1_test.py
 python tests/materials/xc_materials/uniaxial/soil_structure_interaction/test_soil_response_01.py
 python tests/materials/xc_materials/uniaxial/soil_structure_interaction/test_soil_response_02.py
 python tests/materials/xc_materials/uniaxial/soil_structure_interaction/test_soil_response_03.py
@@ -1459,6 +1488,11 @@ python tests/materials/xc_materials/uniaxial/soil_structure_interaction/test_soi
 python tests/materials/xc_materials/uniaxial/soil_structure_interaction/test_soil_response_05.py
 python tests/materials/xc_materials/uniaxial/soil_structure_interaction/test_soil_response_06.py
 python tests/materials/xc_materials/uniaxial/soil_structure_interaction/test_soil_response_07.py
+python tests/materials/xc_materials/uniaxial/soil_structure_interaction/py_simple1_test_01.py
+python tests/materials/xc_materials/uniaxial/soil_structure_interaction/py_simple1_test_02.py
+python tests/materials/xc_materials/uniaxial/soil_structure_interaction/qz_simple1_test_01.py
+python tests/materials/xc_materials/uniaxial/soil_structure_interaction/tz_simple1_test_01.py
+python tests/materials/xc_materials/uniaxial/soil_structure_interaction/test_shallow_foundation_friction_material_01.py
 echo "$BLEU" "      Rail structure interaction materials." "$NORMAL"
 python tests/materials/xc_materials/uniaxial/track_structure_interaction/test_track_structure_interaction_spring_01.py
 echo "$BLEU" "      Damper materials." "$NORMAL"
@@ -1672,13 +1706,13 @@ python tests/materials/ehe/test_minimum_reinforcement_02.py
 python tests/materials/ehe/test_minimum_reinforcement_03.py
 
 echo "$BLEU" "    Crack amplitude determination tests (EHE-08)." "$NORMAL"
-python tests/materials/ehe/test_crack_control_01.py
-python tests/materials/ehe/test_crack_control_02.py
-python tests/materials/ehe/test_crack_control_03.py
-python tests/materials/ehe/test_crack_control_04.py
-python tests/materials/ehe/test_crack_control_05.py
-python tests/materials/ehe/test_crack_control_06.py
-python tests/materials/ehe/test_crack_control_07.py
+python tests/materials/ehe/crack_control/test_crack_control_01.py
+python tests/materials/ehe/crack_control/test_crack_control_02.py
+python tests/materials/ehe/crack_control/test_crack_control_03.py
+python tests/materials/ehe/crack_control/test_crack_control_04.py
+python tests/materials/ehe/crack_control/test_crack_control_05.py
+python tests/materials/ehe/crack_control/test_crack_control_06.py
+python tests/materials/ehe/crack_control/test_crack_control_07.py
 echo "$BLEU" "    Shear resistance determination tests (EHE-08)." "$NORMAL"
 python tests/materials/ehe/test_shear_ehe08_01.py
 python tests/materials/ehe/test_shear_ehe08_02.py
@@ -1742,6 +1776,7 @@ python tests/materials/ec2/shrinkage_creep/test_ec2_tdconcrete_fiber_section_03.
 echo "$BLEU" "    EC2 crack amplitude determination tests." "$NORMAL"
 python tests/materials/ec2/crack_control/test_crack_control_without_direct_calculation_01.py
 python tests/materials/ec2/crack_control/test_crack_control_01.py
+python tests/materials/ec2/crack_control/test_crack_control_02.py
 python tests/materials/ec2/crack_control/test_smearedCracking_01.py
 python tests/materials/ec2/crack_control/test_smearedCracking_02.py
 python tests/materials/ec2/crack_control/test_smearedCracking_03.py
@@ -1763,6 +1798,7 @@ python tests/materials/ec2/shear/test_EC2_shear_04.py
 python tests/materials/ec2/shear/test_EC2_shear_05.py
 python tests/materials/ec2/shear/test_ec2_fiber_section_shear_01.py
 python tests/materials/ec2/shear/test_EC2_shear_between_web_and_flanges_01.py
+python tests/materials/ec2/shear/test_ec2_shear_resistance_at_concrete_interface.py
 echo "$BLEU" "    Torsion resistance determination tests." "$NORMAL"
 python tests/materials/ec2/torsion/test_geom_params_torsion_ec2_01.py
 python tests/materials/ec2/torsion/test_geom_params_torsion_ec2_02.py
@@ -1822,6 +1858,7 @@ python tests/materials/steel_shapes/test_arcelor_metric_shapes_04.py
 python tests/materials/steel_shapes/test_en_10210_shapes_01.py
 python tests/materials/steel_shapes/test_en_13674_1_rail_shapes_01.py
 python tests/materials/steel_shapes/test_en_13674_1_rail_shapes_02.py
+python tests/materials/steel_shapes/test_plate_shape.py
 echo "$BLEU" "    EC3 tests." "$NORMAL"
 echo "$BLEU" "      EC3 member design tests." "$NORMAL"
 python tests/materials/ec3/member_design/compare_mech_properties.py
@@ -1833,6 +1870,7 @@ python tests/materials/ec3/member_design/test_biax_bend_coeff.py
 python tests/materials/ec3/member_design/test_section_classification_01.py
 python tests/materials/ec3/member_design/test_section_classification_02.py
 python tests/materials/ec3/member_design/test_section_classification_03.py
+python tests/materials/ec3/member_design/test_section_classification_04.py
 python tests/materials/ec3/member_design/test_beam_with_full_lateral_restraint.py
 python tests/materials/ec3/member_design/compressed_section_test_01.py
 echo "$BLEU" "        buckling tests." "$NORMAL"
@@ -1977,17 +2015,33 @@ echo "$BLEU" "  Other materials tests." "$NORMAL"
 python tests/materials/test_elastomeric_bearing_stiffness.py
 
 echo "$BLEU" "  Foundation design tests." "$NORMAL"
-python tests/geotechnics/foundations/test_skin_friction.py
-python tests/geotechnics/foundations/test_pile_01.py
-python tests/geotechnics/foundations/test_pile_02.py
-python tests/geotechnics/foundations/test_pile_03.py
-python tests/geotechnics/foundations/test_micropile_cross_section.py
-python tests/geotechnics/foundations/test_micropile_01.py
-python tests/geotechnics/foundations/test_micropile_02.py
-python tests/geotechnics/foundations/test_micropile_03.py
-python tests/geotechnics/foundations/test_micropile_04.py
 python tests/geotechnics/foundations/test_foundation_settlement_01.py
 python tests/geotechnics/foundations/test_pad_footing_bearing_capacity.py
+echo "$BLEU" "    Piles." "$NORMAL"
+python tests/geotechnics/foundations/piles/test_skin_friction.py
+python tests/geotechnics/foundations/piles/test_broms_lateral_subgrade_reaction_modulus_01.py
+python tests/geotechnics/foundations/piles/test_matlock_formulas_01.py
+python tests/geotechnics/foundations/piles/test_matlock_formulas_02.py
+python tests/geotechnics/foundations/piles/test_tz_formulas_for_clay_01.py
+python tests/geotechnics/foundations/piles/test_qz_formulas_for_clay_01.py
+python tests/geotechnics/foundations/piles/test_soil_sampled_data_01.py
+python tests/geotechnics/foundations/piles/test_soil_sampled_data_02.py
+python tests/geotechnics/foundations/piles/test_pu_pile_in_weak_rock.py
+python tests/geotechnics/foundations/piles/test_pile_soil_layers_01.py
+python tests/geotechnics/foundations/piles/test_pile_soil_layers_02.py
+python tests/geotechnics/foundations/piles/test_pile_sampled_data_01.py
+python tests/geotechnics/foundations/piles/test_pytzqz_soil_layers_01.py
+python tests/geotechnics/foundations/piles/test_pytzqz_soil_layers_02.py
+python tests/geotechnics/foundations/piles/test_pytzqz_pile_01.py
+python tests/geotechnics/foundations/piles/test_pytzqz_pile_02.py
+python tests/geotechnics/foundations/piles/test_pytzqz_pile_sampled_data_01.py
+python tests/geotechnics/foundations/piles/test_pytzqz_pile_sampled_data_02.py
+echo "$BLEU" "    Micropiles." "$NORMAL"
+python tests/geotechnics/foundations/piles/test_micropile_cross_section.py
+python tests/geotechnics/foundations/piles/test_micropile_01.py
+python tests/geotechnics/foundations/piles/test_micropile_02.py
+python tests/geotechnics/foundations/piles/test_micropile_03.py
+python tests/geotechnics/foundations/piles/test_micropile_04.py
 ## Soil mechanics (basic utilities)
 echo  "$BLEU" "  Soil mechanics (basic utilities)." "$NORMAL"
 python tests/geotechnics/soil_mechanics/test_frictional_soil_01.py
@@ -1997,6 +2051,7 @@ python tests/geotechnics/soil_mechanics/test_rankine.py
 python tests/geotechnics/soil_mechanics/test_brinch_hansen_01.py
 python tests/geotechnics/soil_mechanics/test_brinch_hansen_02.py
 python tests/geotechnics/soil_mechanics/test_brinch_hansen_03.py
+python tests/geotechnics/soil_mechanics/test_brinch_hansen_04.py
 python tests/geotechnics/soil_mechanics/test_stratified_soil.py
 python tests/geotechnics/soil_mechanics/test_cohesive_soil_01.py
 python tests/geotechnics/soil_mechanics/test_cohesive_soil_02.py
@@ -2150,6 +2205,7 @@ python tests/postprocess/limit_state_checking/ec2/test_crack_control_sls_checkin
 echo "$BLEU" "      EC2 limit state checking: slab example." "$NORMAL"
 python tests/postprocess/limit_state_checking/ec2/test_bending_slab_sls_checking_ec2_01.py
 python tests/postprocess/limit_state_checking/ec2/test_bending_slab_uls_checking_ec2_01.py
+python tests/postprocess/limit_state_checking/ec2/test_bending_slab_uls_checking_ec2_annex_ll_01.py
 python tests/postprocess/limit_state_checking/ec2/test_bending_slab_uls_checking_ec2_02.py
 echo "$BLEU" "      EC2 limit state checking: annex F." "$NORMAL"
 python tests/postprocess/limit_state_checking/ec2/eurocode2_annex_f_test.py

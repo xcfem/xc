@@ -391,7 +391,6 @@ class PredefinedSpace(object):
         '''
         self.preprocessor.getNodeHandler.numDOFs= nDOFs
         
-
     def setDefaultMaterial(self, material):
         ''' Assigns the material to be used when creating new elements. The
         seed element will be created again when appropriate to take account
@@ -668,6 +667,23 @@ class PredefinedSpace(object):
         '''
         return self.preprocessor.getMaterialHandler.materialExists(name)
     
+    def removeMaterial(self, material):
+        ''' Remove the definition ot the given material from its container.
+
+        :param material: material to remove.
+        '''
+        matName= material.name
+        defaultMaterialNames= self.getDefaultMaterials()
+        if(matName in defaultMaterialNames):
+            newDefaultMaterials= [None, None]
+            if(matName==defaultMaterialNames[0]):
+                newDefaultMaterials[0]= 'nil'
+            if(matName==defaultMaterialNames[1]):
+                newDefaultMaterials[1]= 'nil'
+            self.setDefaultMaterials(newDefaultMaterials)
+        matHandler= self.getMaterialHandler()
+        matHandler.removeMaterial(matName)
+        
     def setCreepOn(self):
         ''' Activates creep for TD concrete materials.'''
         self.getMaterialHandler().setCreepOn()
@@ -734,6 +750,15 @@ class PredefinedSpace(object):
         ''' Return the value of the committed pseudo-time.'''
         return self.preprocessor.getDomain.commitedTime
 
+    def setCurrentTimeSeries(self, tsName):
+        ''' Set the current time series.
+
+        :param tsName: time series name.
+        '''
+        lPatterns= self.getLoadHandler().getLoadPatterns
+        lPatterns.currentTimeSeries= tsName
+        return lPatterns.getTimeSeries(tsName)
+        
     def newTimeSeries(self, name= 'ts', tsType= 'constant_ts', setCurrent= True):
         ''' Creates a times series -modulation of the load
             in time-.

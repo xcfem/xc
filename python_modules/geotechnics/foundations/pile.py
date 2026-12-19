@@ -11,6 +11,7 @@ __email__= "l.pereztato@gmail.com"
 
 import sys
 import math
+import xc
 from scipy.constants import g
 from misc_utils import log_messages as lmsg
 from materials.sections import section_properties as sp
@@ -109,26 +110,6 @@ def generate_springs_pile_3d(modelSpace, nodes, linearSpringsConstants, storeAsP
                 n.setProp('k_z', k_i[2])
     return retval
 
-class SoilLayers(object):
-    ''' Base class for soil horizons in pile computations.
-
-    :ivar waterTableZ: global Z coordinate of the water table. 
-    :ivar groundLevel: global Z coordinate of the ground level.
-    '''
-    def __init__(self, waterTableZ= -100, groundLevel= 0.0):
-        ''' Constructor.
-
-        :param waterTableZ: global Z coordinate of the water table.
-        :param groundLevel: global Z coordinate of the ground level.
-        '''
-        self.waterTableZ= waterTableZ
-        self.groundLevel= groundLevel
-
-    def submerged(self, z):
-        ''' Return true if z<waterTableZ.'''
-        return z<self.waterTableZ
-
-
 class Pile(object):
     '''Pile basic properties.
     
@@ -138,17 +119,19 @@ class Pile(object):
                     "friction" for friction piles
     :ivar soilLayers:  properties of the soils horizons.
     :ivar pileSet: set of nodes and elements defining a single pile.
+    :ivar drilledShaft: true when the pile is drilled instead of driven.
     '''
-    def __init__(self, E, crossSection, pileType, soilLayers, pileSet= None, rho= 2.5e3):
+    def __init__(self, E, crossSection, pileType, soilLayers, pileSet= None, rho= 2.5e3, drilledShaft= True):
         ''' Constructor.
 
-        :param crossSection: cross-section of the pile.
         :param E: elastic modulus of pile material
+        :param crossSection: cross-section of the pile.
         :param pileType: "endBearing" for end bearing piles 
                         "friction" for friction piles
         :param soilLayers:  properties of the soil horizons.
         :param pileSet: set of nodes and elements defining a single pile.
         :param rho: material density.
+        :param drilledShaft: true when the pile is drilled instead of driven.
         '''
         self.E= E
         self.crossSection= crossSection
@@ -158,8 +141,21 @@ class Pile(object):
         if(pileSet):
             self.pileSet= pileSet
         self.rho= rho
+        self.drilledShaft= drilledShaft
 
-     
+    def getPreprocessor(self):
+        ''' Return the preprocessor used to create the FE mesh of this pile.'''
+        retval= None
+        if(self.pileSet):
+            retval= self.pileSet.getPreprocessor
+        return retval
+
+    def getNumDOFs(self):
+        ''' Return the number of degrees of freedom as given in the preprocessor
+        '''
+        preprocessor= self.getPreprocessor()
+        return preprocessor.getNodeHandler.numDOFs
+       
     def getElasticMaterialData(self, overrideRho= None):
         '''Return the elastic material constitutive model of the pile itself.
 
@@ -180,7 +176,8 @@ class Pile(object):
         else:
             className= type(self).__name__
             methodName= sys._getframe(0).f_code.co_name
-            lmsg.error(className+'.'+methodName+'; pile element set not defined.')
+            errorMsg= '; pile element set not defined.'
+            lmsg.error(className+'.'+methodName+errorMsg)
         return retval
     
     def getZMin(self):
@@ -272,7 +269,7 @@ class Pile(object):
         return get_node_zs(nodes= self.pileSet.nodes)
     
     def getNodeYs(self):
-        ''' Return a list of tuples containing the node an its z coordinate
+        ''' Return a list of tuples containing the node an its y coordinate
             sorted in descending order.'''
         return get_node_ys(nodes= self.pileSet.nodes)
     
@@ -331,13 +328,13 @@ class Pile(object):
         # Compute the 3D spring constants and ignore the second horizontal
         # component.
         linearSpringsConstants= self.getLinearSpringsConstants2D(alphaKh_x= alphaKh_x, alphaKv_y= alphaKv_y)
-        prep= self.pileSet.getPreprocessor
+        prep= self.getPreprocessor()
         modelSpace= predefined_spaces.getModelSpace(prep)
         self.springs= generate_springs_pile_2d(modelSpace= modelSpace, nodes= self.pileSet.nodes, linearSpringsConstants= linearSpringsConstants, storeAsPileNodeProperties= storeAsPileNodeProperties)
         return self.springs
 
     
-    def generateSpringsPile3D(self, alphaKh_x, alphaKh_y, alphaKv_z, storeAsPileNodeProperties= True):
+    def generateSpringsPile3D(self, alphaKh_x, alphaKh_y, alphaKv_z, storeAsPileNodeProperties= True, fixZRotationOfTipNode= False):
         '''Generate the springs that simulate the soils along the pile in a 3D
            problem.
 
@@ -349,14 +346,19 @@ class Pile(object):
                           a single pile in Z direction
         :param storeAsPileNodeProperties: if true store the spring constants as
                                           properties of the pile nodes.
+        :param fixZRotationOfTipNode: fix the rotation around the z axis of 
+                                      the node at the pile tip.
         '''
         linearSpringsConstants= self.getLinearSpringsConstants3D(alphaKh_x= alphaKh_x, alphaKh_y= alphaKh_y, alphaKv_z= alphaKv_z)
-        prep= self.pileSet.getPreprocessor
+        prep= self.getPreprocessor()
         modelSpace= predefined_spaces.getModelSpace(prep)
         self.springs= generate_springs_pile_3d(modelSpace= modelSpace, nodes= self.pileSet.nodes, linearSpringsConstants= linearSpringsConstants, storeAsPileNodeProperties= storeAsPileNodeProperties)
+        if(fixZRotationOfTipNode):
+            tipNode= self.getPileTipNode3D()
+            modelSpace.fixNode('FFF_FF0', tipNode.tag) # Fix vertical rotation of tip node.
         return self.springs
         
-    def generateSpringsPile(self, alphaKh_x, alphaKh_y, alphaKv_z, storeAsPileNodeProperties= True):
+    def generateSpringsPile(self, alphaKh_x, alphaKh_y, alphaKv_z, storeAsPileNodeProperties= True, fixZRotationOfTipNode= False):
         '''Generate the springs that simulate the soils along the pile
 
         :param alphaKh_x: coefficient to be applied to the horizontal stiffness
@@ -367,19 +369,156 @@ class Pile(object):
                           a single pile in Z direction
         :param storeAsPileNodeProperties: if true store the spring constants as
                                           properties of the pile nodes.
+        :param fixZRotationOfTipNode: fix the rotation around the z axis of 
+                                      the node at the pile tip.
         '''
-        preprocessor= self.pileSet.getPreprocessor
-        numDOFs= preprocessor.getNodeHandler.numDOFs
+        if(hasattr(self, 'springs')):
+            className= type(self).__name__
+            methodName= sys._getframe(0).f_code.co_name
+            errMsg= '; springs have been already crated. Command ignored '
+            lmsg.error(className+'.'+methodName+errMsg)
+            retval= self.springs
+        else:
+            numDOFs= self.getNumDOFs()
+            retval= None
+            if(numDOFs==6): # 3D structural mechanics
+                retval= self.generateSpringsPile3D(alphaKh_x= alphaKh_x, alphaKh_y= alphaKh_y, alphaKv_z= alphaKv_z, storeAsPileNodeProperties= storeAsPileNodeProperties, fixZRotationOfTipNode= fixZRotationOfTipNode)
+            elif(numDOFs==3): # 2D structural mechanics.
+                retval= self.generateSpringsPile2D(alphaKh_x= alphaKh_x, alphaKv_y= alphaKv_z, storeAsPileNodeProperties= storeAsPileNodeProperties)
+            else:
+                className= type(self).__name__
+                methodName= sys._getframe(0).f_code.co_name
+                errMsg= '; not implemented for '+str(numDOFs)
+                errMsg+= ' degrees of freedom.'
+                lmsg.error(className+'.'+methodName+errMsg)
+        return retval
+
+    def getSpringFixedNodes(self):
+        ''' Return the nodes to which the springs are fixed.'''
+        retval= list()
+        shaftNodes= set()
+        for n in self.pileSet.nodes:
+            shaftNodes.add(n.tag)
+        for zlElement in self.springs:
+            for n in zlElement.nodes:
+                if(n.tag not in shaftNodes):
+                    retval.append(n)
+        return retval
+    
+    def getPileTipNode2D(self):
+        '''Return the node at the tip of the pile.'''
         retval= None
+        nodeList= list(self.pileSet.nodes)
+        if(nodeList):
+            retval= nodeList[0]
+            yMin= retval.getInitialPos3d.y
+            for n in nodeList[1:]:
+                nY= n.getInitialPos3d.y
+                if(nY<yMin):
+                    yMin= nY
+                    retval= n
+        return retval
+
+    def getPileTipNode3D(self):
+        '''Return the node at the tip of the pile.'''
+        retval= None
+        nodeList= list(self.pileSet.nodes)
+        if(nodeList):
+            retval= nodeList[0]
+            zMin= retval.getInitialPos3d.z
+            for n in nodeList[1:]:
+                nZ= n.getInitialPos3d.z
+                if(nZ<zMin):
+                    zMin= nZ
+                    retval= n
+        return retval
+
+    def getPileTipNode(self):
+        '''Return the node at the tip of the pile.'''
+        retval= None
+        numDOFs= self.getNumDOFs()
         if(numDOFs==6): # 3D structural mechanics
-            retval= self.generateSpringsPile3D(alphaKh_x= alphaKh_x, alphaKh_y= alphaKh_y, alphaKv_z= alphaKv_z, storeAsPileNodeProperties= storeAsPileNodeProperties)
-        elif(numDOFs==3):
-            retval= self.generateSpringsPile2D(alphaKh_x= alphaKh_x, alphaKv_y= alphaKv_z, storeAsPileNodeProperties= storeAsPileNodeProperties)
+            retval= self.getPileTipNode3D()
+        elif(numDOFs==3): # 2D structural mechanics.
+            retval= self.getPileTipNode2D()
         else:
             className= type(self).__name__
             methodName= sys._getframe(0).f_code.co_name
-            lmsg.error(className+'.'+methodName+'; not implemented for '+str(numDOFs) + ' degrees of freedom.')
+            errMsg= '; not implemented for '+str(numDOFs)
+            errMsg+= ' degrees of freedom.'
+            lmsg.error(className+'.'+methodName+errMsg)
         return retval
+
+    def getPileTipSprings(self):
+        ''' Return the springs attached to the pile tip.
+        '''
+        pileTipNode= self.getPileTipNode()
+        candidateElements= pileTipNode.connectedElements
+        elementsToRemove= set()
+        for candidateElement in candidateElements:
+            for e in self.pileSet.elements:
+                if(e.tag==candidateElement.tag):
+                    elementsToRemove.add(e.tag)
+        retval= list()
+        for candidateElement in candidateElements:
+            if(candidateElement.tag not in elementsToRemove):
+                retval.append(candidateElement)
+        return retval
+
+    def getPileTipQzSprings(self):
+        ''' Return the springs attached to the pile tip that restraints its
+            vertical displacement.
+        '''
+        pileTipSprings= self.getPileTipSprings()
+        numDOFs= self.getNumDOFs()
+        if(numDOFs==6): # 3D structural mechanics
+            vDir= xc.Vector([0,0,1])
+        elif(numDOFs==3): # 2D structural mechanics.
+            vDir= xc.Vector([0,1])
+        retval= list()
+        for spring in pileTipSprings:
+            iVector= spring.getIVector
+            dot= iVector.dot(vDir)
+            if(dot>0.9):
+                retval.append(spring)
+        return retval
+            
+    def getPileTipQzFixedNodes(self):
+        ''' Return the fixed nodes that support the springs that restrain its
+            vertical displacement.
+        '''
+        pileTipNode= self.getPileTipNode()
+        pileTipQzSprings= self.getPileTipQzSprings()
+        retval= list()
+        for zlElement in pileTipQzSprings:
+            for n in zlElement.nodes:
+                if(n.tag != pileTipNode.tag):
+                    retval.append(n)
+        return retval
+    
+    def defElasticShearSection2d(self, preprocessor, majorAxis= True, overrideRho= None):
+        '''Define elastic section appropriate for 2D beam analysis, including 
+           shear deformations.
+
+        :param preprocessor: preprocessor object.
+        :param majorAxis: true if bending occurs in the section major axis.
+        :param overrideRho: if defined (not None), override the value of 
+                            the material density.
+        '''
+        matData= self.getElasticMaterialData(overrideRho= overrideRho)        
+        return self.crossSection.defElasticShearSection2d(preprocessor= preprocessor, material= matData, majorAxis= majorAxis, overrideRho= overrideRho)
+    
+    def defElasticShearSection3d(self, preprocessor, overrideRho= None):
+        '''Define elastic section appropriate for 3D beam analysis, including 
+           shear deformations.
+
+        :param preprocessor: preprocessor object.
+        :param overrideRho: if defined (not None), override the value of 
+                            the material density.
+        '''
+        matData= self.getElasticMaterialData(overrideRho= overrideRho)        
+        return self.crossSection.defElasticShearSection3d(preprocessor= preprocessor, material= matData, overrideRho= overrideRho)
+
             
 class CircularPile(Pile):
     ''' Pile with circular cross-section.'''
@@ -401,13 +540,3 @@ class CircularPile(Pile):
         ''' Return the pile diameter.'''
         return self.crossSection.getDiameter()
             
-    def defElasticShearSection2d(self, preprocessor, majorAxis= True, overrideRho= None):
-        '''elastic section appropriate for 2D beam analysis, including shear deformations
-
-        :param preprocessor: preprocessor object.
-        :param majorAxis: true if bending occurs in the section major axis.
-        :param overrideRho: if defined (not None), override the value of 
-                            the material density.
-        '''
-        matData= self.getElasticMaterialData(overrideRho= overrideRho)        
-        return self.crossSection.defElasticShearSection2d(preprocessor= preprocessor, material= matData, majorAxis= majorAxis, overrideRho= overrideRho)

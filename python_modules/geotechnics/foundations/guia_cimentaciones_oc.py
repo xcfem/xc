@@ -9,10 +9,11 @@ __version__= "3.0"
 __email__= "ana.ortega@ciccp.es, l.pereztato@ciccp.es "
 
 import sys
+from geotechnics.foundations import soil_layers
 from geotechnics.foundations import pile
 from misc_utils import log_messages as lmsg
 
-class SoilLayers(pile.SoilLayers):
+class SoilLayers(soil_layers.SoilLayers):
     ''' Class to compute the value of the soil reaction modulus according 
         to the table A-6.7 of the "Guía..." document.
 
@@ -29,7 +30,7 @@ class SoilLayers(pile.SoilLayers):
                                   shear strength of the saturated
                                   cohesive soil.
     '''
-    def __init__(self, groundLevel, soilProfile):
+    def __init__(self, groundLevel, soilProfile, waterTableZ= None):
         ''' Constructor.
 
         :param soilProfile: properties of the levels of soil, defined from 
@@ -44,10 +45,10 @@ class SoilLayers(pile.SoilLayers):
                             -'su' for clay soil, corresponding to the 
                                   shear strength of the saturated
                                   cohesive soil.
-        :param waterTableZ: global Z coordinate of the water table.
         :param groundLevel: global Z coordinate of the ground level.
+        :param waterTableZ: global Z coordinate of the water table.
         '''
-        super().__init__(groundLevel= groundLevel, waterTableZ= None)
+        super().__init__(groundLevel= groundLevel, waterTableZ= waterTableZ)
         self.soilProfile= soilProfile
     
 

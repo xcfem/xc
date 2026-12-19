@@ -50,11 +50,11 @@
 #include <material/nD/soil/FluidSolidPorousMaterial.h>
 #include <material/nD/NDMaterial.h>
 #include <utility/matrix/Vector.h>
-
 #include <cmath>
 #include <domain/mesh/element/plane/fourNodeQuad/FourNodeQuad.h>
 #include <iostream>
 #include "domain/mesh/node/Node.h"
+#include "utility/utils/misc_utils/colormod.h"
 
 // Controls on internal iteration between spring components
 const int TZmaxIterations = 20;
@@ -101,16 +101,20 @@ int XC::TzLiq1::setTrialStrain (double newz, double zRate)
         //                Note: currently assuming y-axis is vertical, and that the
         //                out-of-plane normal stress equals sigma-xx.
         //
-        if(lastLoadStage ==0 && loadStage ==1){
+        if(lastLoadStage ==0 && loadStage ==1)
+	  {
 
                 meanConsolStress = getEffectiveStress();
-                if(meanConsolStress == 0.0){
-                        std::cerr << "WARNING meanConsolStress is 0 in solid elements, ru will divide by zero";
-                        std::cerr << "TzLiq1: " << std::endl;
-                        std::cerr << "Adjacent solidElems: " << solidElem1 << ", " << solidElem2 << std::endl;
-                        exit(-1);
-                }
-        }
+                if(meanConsolStress == 0.0)
+		  {
+		    std::cerr << Color::red << this->getClassName() << "::"<< __FUNCTION__
+			      << "; ERROR meanConsolStress is 0 in solid elements, ru will divide by zero.\n"
+			      << " Adjacent solidElems: " << solidElem1
+			      << ", " << solidElem2
+			      << Color::def << std::endl;
+		    exit(-1);
+		  }
+	  }
         lastLoadStage = loadStage;
 
         // Obtain the mean effective stress from the adjacent solid elements,
@@ -287,9 +291,12 @@ double XC::TzLiq1::getEffectiveStress(void)
 	    Element *theElement2 = theDomain->getElement(solidElem2);
 	    if (theElement1 == nullptr || theElement2 == nullptr)
 	      {
-		std::cerr << "WARNING solid element not found in getEffectiveStress" << std::endl;
-		std::cerr << "TzLiq1: " << std::endl;
-		std::cerr << "Adjacent solidElems: " << solidElem1 << ", " << solidElem2 << std::endl;
+		std::cerr << Color::red << getClassName() << "::"<< __FUNCTION__
+			  << "; ERROR solid element not found in getEffectiveStress"
+			  << std::endl
+			  << "Adjacent solidElems: "
+			  << solidElem1 << ", " << solidElem2
+			  << Color::def << std::endl;
 		exit(-1);
 	      }
 
@@ -300,7 +307,6 @@ double XC::TzLiq1::getEffectiveStress(void)
 	      {
 		elemFlag.assign("4NodeQuad");
 	      }
-
 	    // Check on each other type of allowable element types, only if no successful yet.
 	    if(elemFlag.compare("NONE") == 0)
 	      {
@@ -336,13 +342,13 @@ double XC::TzLiq1::getEffectiveStress(void)
 	    if(elemFlag.compare("NONE") == 0)
 	      {
 		// Never obtained a valid pointer set
-		std::cerr << "WARNING: Adjoining solid elements did not return valid pointers";
-		std::cerr << "TzLiq1: " << std::endl;
-		std::cerr << "Adjacent solidElems: " << solidElem1 << ", " << solidElem2 << std::endl;
+		std::cerr << Color::red << getClassName() << "::"<< __FUNCTION__
+			  << "; ERROR: Adjoining solid elements did not return valid pointers.\n"
+			  << "Adjacent solidElems: " << solidElem1 << ", " << solidElem2
+			  << Color::def << std::endl;
 		exit(-1);
 		return meanStress;
-	      }
-        
+	      }        
 	  }
       }
         
@@ -353,9 +359,9 @@ double XC::TzLiq1::getEffectiveStress(void)
 	if(elemFlag.compare("4NodeQuad-FSPM") == 0)
 	  {
 	    meanStress = 0.0;
-	    XC::Vector *theStressVector = &stressV3;
+	    Vector *theStressVector = &stressV3;
 	    double excessPorePressure = 0.0;
-	    XC::NDMaterial *theNDM;
+	    NDMaterial *theNDM;
 	    FluidSolidPorousMaterial *theFSPM;
 	    NDMaterialPhysicalProperties physProp1= theQuad1->getPhysicalProperties();
 	    NDMaterialPhysicalProperties physProp2= theQuad2->getPhysicalProperties();
@@ -388,15 +394,17 @@ double XC::TzLiq1::getEffectiveStress(void)
 	else
 	  {
 	    // Never found a matching flag
-	    std::cerr << "WARNING: Something wrong with specification of elemFlag in getEffectiveStress";
-	    std::cerr << "TzLiq1: " << std::endl;
-	    std::cerr << "Adjacent solidElems: " << solidElem1 << ", " << solidElem2 << std::endl;
+	    std::cerr << Color::red << getClassName() << "::"<< __FUNCTION__
+		      << "; ERROR: Something wrong with specification of elemFlag in getEffectiveStress"
+		      << "Adjacent solidElems: " << solidElem1 << ", " << solidElem2
+		      << Color::def << std::endl;
 	    exit(-1);
 	    return meanStress;
 	  }
       }
     return meanStress;
   }
+
 
 //! @breif return the material stage (0:elastic 1:plastic).
 int XC::TzLiq1::getMaterialStage(void)
@@ -411,9 +419,9 @@ void XC::TzLiq1::updateMaterialStage(int stage)
   {
     if(stage !=0 && stage !=1)
       {
-        std::cerr << "TzLiq1::" << __FUNCTION__
-		  << "; WARNING stage must be 0 or 1"
-		  << std::endl;
+        std::cerr << Color::red << "XC::TzLiq1::"<< __FUNCTION__
+		  << "; ERROR stage must be 0 or 1"
+		  << Color::def << std::endl;
         exit(-1);
       }
     loadStage = stage;
@@ -481,7 +489,9 @@ int XC::TzLiq1::sendSelf(Communicator &comm)
 
     res+= comm.sendIdData(getDbTagData(),dataTag);
     if(res < 0)
-      std::cerr << getClassName() << "sendSelf() - failed to send data\n";
+      std::cerr << Color::red << getClassName() << "::"<< __FUNCTION__
+		<< "; failed to send data."
+	        << Color::def << std::endl;
     return res;
   }
 
@@ -493,12 +503,16 @@ int XC::TzLiq1::recvSelf(const Communicator &comm)
     int res= comm.receiveIdData(getDbTagData(),dataTag);
 
     if(res<0)
-      std::cerr << getClassName() << "::recvSelf - failed to receive ids.\n";
+      std::cerr << Color::red << getClassName() << "::"<< __FUNCTION__
+		<< "; failed to receive ids."
+	        << Color::def << std::endl;
     else
       {
         res+= recvData(comm);
         if(res<0)
-          std::cerr << getClassName() << "::recvSelf - failed to receive data.\n";
+          std::cerr << Color::red << getClassName() << "::"<< __FUNCTION__
+		    << "; failed to receive data."
+		    << Color::def << std::endl;
       }
     return res;
   }
