@@ -31,12 +31,13 @@
 #define ICNTL(I) icntl[(I)-1] /* macro s.t. indices match documentation */
 
 #include <mpi/mpi.h>
-#include <sstream>      // std::ostringstream
+#include <sstream>  // std::ostringstream
+#include <cstring> // std::memset
 
 XC::MumpsSolverBase::MumpsSolverBase(int classTag, int ICNTL7, int ICNTL14)
   : LinearSOESolver(classTag)
   {
-    memset(&id, 0, sizeof(id));
+    std::memset(&id, 0, sizeof(id));
     icntl7 = ICNTL7;
     icntl14 = ICNTL14;
     mumps_init= false;
@@ -66,7 +67,9 @@ bool XC::MumpsSolverBase::MPIInitialized(void)
 
     int mpi_retval= MPI_Initialized(&mpi_initialized);
     if(mpi_retval!=MPI_SUCCESS)
-      std::cerr << __FUNCTION__ << "; error: " << retval << std::endl;
+      std::cerr << "MumpsSolverBase::" << __FUNCTION__
+		<< "; error: " << mpi_retval
+		<< std::endl;
     if(mpi_initialized)
       retval= true;
     return retval;
@@ -81,7 +84,9 @@ int XC::MumpsSolverBase::initializeMPI(void)
 	int argc= 0; char **argv= nullptr;
 	retval= MPI_Init(&argc, &argv);
 	if(retval!=MPI_SUCCESS)
-	  std::cerr << __FUNCTION__ << "; error: " << retval << std::endl;
+	  std::cerr << "MumpsSolverBase::" << __FUNCTION__
+		    << "; error: " << retval
+		    << std::endl;
       }
     return retval;
   }
@@ -94,7 +99,9 @@ int XC::MumpsSolverBase::finalizeMPI(void)
       {
         retval= MPI_Finalize();
 	if(retval!=MPI_SUCCESS)
-	  std::cerr << __FUNCTION__ << "; error: " << retval << std::endl;
+	  std::cerr << "MumpsSolverBase::" << __FUNCTION__
+		    << "; error: " << retval
+		    << std::endl;
       }
     return retval;
   }
@@ -156,7 +163,7 @@ int XC::MumpsSolverBase::solve(void)
 int XC::MumpsSolverBase::setSize()
   {
     needsSetSize = true;
-     return 0;
+    return 0;
   }
 
 //! @brief Send object members through the communicator argument.
