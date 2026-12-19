@@ -1,14 +1,17 @@
 # -*- coding: utf-8 -*-
 ''' Pressure-displacement diagram verification test.'''
 
-from __future__ import print_function
-
 __author__= "Luis C. Pérez Tato (LCPT) and Ana Ortega (AO_O)"
 __copyright__= "Copyright 2022, LCPT and AO_O"
 __license__= "GPL"
 __version__= "3.0"
 __email__= "l.pereztato@ciccp.es ana.ortega@ciccp.es"
 
+# Workaround to avoid MPI_Init to hang due to the problem explained
+# here: https://bugs.launchpad.net/ubuntu/+source/hwloc/+bug/2162940?comments=all
+import os
+os.environ.setdefault("HWLOC_COMPONENTS", "-gl")
+# End of the workaround.
 import math
 import xc
 from geotechnics import earth_pressure
@@ -72,11 +75,8 @@ elements.defaultMaterial= k.name
 rightSpring= elements.newElement("ZeroLength",xc.ID([n1.tag,n2.tag]))
 
 # Solve
-print('A')
 solProc= predefined_solutions.PenaltyKrylovNewton(prb= feProblem, numSteps= 10)
-print('B')
 solProc.solve()
-print('C')
 dispXN2= n2.getDisp[0]
 dispXN4= n4.getDisp[0]
 ratio0= abs(dispXN2+dispXN4)

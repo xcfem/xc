@@ -3,14 +3,17 @@
 when "softing" the element at the left side due to a minor depth caused
 by an excavation.'''
 
-from __future__ import print_function
-
 __author__= "Luis C. Pérez Tato (LCPT) and Ana Ortega (AO_O)"
 __copyright__= "Copyright 2022, LCPT and AO_O"
 __license__= "GPL"
 __version__= "3.0"
 __email__= "l.pereztato@ciccp.es ana.ortega@ciccp.es"
 
+# Workaround to avoid MPI_Init to hang due to the problem explained
+# here: https://bugs.launchpad.net/ubuntu/+source/hwloc/+bug/2162940?comments=all
+import os
+os.environ.setdefault("HWLOC_COMPONENTS", "-gl")
+# End of the workaround.
 import math
 import xc
 from geotechnics import earth_pressure
