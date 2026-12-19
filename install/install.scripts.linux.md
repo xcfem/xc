@@ -1,5 +1,21 @@
-XC installation scripts for Linux operating system
-==================================================
+# XC installation scripts for Linux operating system
+
+### Note: Open MPI initialization issue on Ubuntu 26.04
+
+On Ubuntu 26.04, applications using Open MPI 5.0.10 may hang during `MPI_Init()`. This issue is related to hwloc 2.13.0, whose GL component can block while attempting to connect to an X11 display, particularly in Wayland or headless environments.
+
+A workaround is to disable the hwloc GL component by setting the following environment variable **before importing XC**:
+
+```python
+import os
+os.environ.setdefault("HWLOC_COMPONENTS", "-gl")
+
+import xc
+```
+
+This prevents hwloc from loading the problematic GL component while preserving its normal hardware topology detection functionality.
+
+The issue is addressed upstream in hwloc 2.14, where the GL component is disabled by default. Once the hwloc libraries are upgraded to 2.14 version in Ubuntu 26.04 this workaroud could be removed everywhere. For the time being it has been added to the verification tests that needed it.
 
 ## Dependencies
 Depending on the various distribution out there we gone provide scripts to install the needed dependency packages needed to compile XC.
