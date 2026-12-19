@@ -115,16 +115,18 @@ int XC::MumpsSolver::initializeMumps(void)
 	dmumps_c(&id);
 
 	int info = id.infog[0];
+	// decrement row and col A values by 1 to return to C++ indexing
+	theMumpsSOE->cppIndexing();
 	if(info != 0)
 	  {
 	    std::cerr << getClassName() << "::" << __FUNCTION__
-	 	      << "; WARNING Error " << info
-		      << " returned in substitution dmumps()\n";
+	 	      << "; WARNING: MUMPS analysis failed"
+		      << " (INFOG(1)=" << id.infog[0]
+		      << ", INFOG(2)=" << id.infog[1] << ")\n"
+		      << getMUMPSErrorMessage() << std::endl;
 	    return info;
 	  }
 
-	// decrement row and col A values by 1 to return to C++ indexing
-	theMumpsSOE->cppIndexing();
 
         needsSetSize= false;
         return info;
@@ -159,7 +161,16 @@ int XC::MumpsSolver::solveAfterInitialization(void)
 	// Call the MUMPS package to factor & solve the system
 	id.job = 5; // (JOB= 3+2= 5) factorize and solve 
 	dmumps_c(&id);
-	theMumpsSOE->factored = true;
+	if(id.infog[0] == 0) // All went OK.
+	  theMumpsSOE->factored = true;
+	else
+	  {
+	    std::clog << getClassName() << "::" << __FUNCTION__
+		      << "; WARNING: MUMPS factorization failed"
+		      << " (INFOG(1)=" << id.infog[0]
+		      << ", INFOG(2)=" << id.infog[1] << ")\n"
+		      << getMUMPSErrorMessage() << std::endl;
+	  }
       }
     else
       {
@@ -169,17 +180,17 @@ int XC::MumpsSolver::solveAfterInitialization(void)
       }
 
     info = id.infog[0];
+    // decrement row and col A values by 1 to return to C++ indexing
+    theMumpsSOE->cppIndexing();
     if(info != 0)
       {	
 	std::cerr << getClassName() << "::" << __FUNCTION__
-		  << "; WARNING Error " << info
-		  << " returned in substitution dmumps()\n"
+		  << "; WARNING: MUMPS analysis failed"
+		  << " (INFOG(1)=" << id.infog[0]
+		  << ", INFOG(2)=" << id.infog[1] << ")\n"
 		  << getMUMPSErrorMessage() << std::endl;
 	return info;
       }
-
-    // decrement row and col A values by 1 to return to C++ indexing
-    theMumpsSOE->cppIndexing();
 
     return 0;
   }
