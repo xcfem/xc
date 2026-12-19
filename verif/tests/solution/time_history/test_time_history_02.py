@@ -11,6 +11,10 @@ __version__= "3.0"
 __email__= "l.pereztato@gmail.com"
 
 import os
+# Workaround to avoid MPI_Init to hang due to the problem explained
+# here: https://bugs.launchpad.net/ubuntu/+source/hwloc/+bug/2162940?comments=all
+os.environ.setdefault("HWLOC_COMPONENTS", "-gl")
+# End of the workaround.
 import math
 import xc
 from model import predefined_spaces
