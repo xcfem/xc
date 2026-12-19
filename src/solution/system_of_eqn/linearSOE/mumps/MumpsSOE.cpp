@@ -287,94 +287,117 @@ int XC::MumpsSOE::addA(const Matrix &m, const ID &id, const double &fact)
 
     if(matType != 0)
       {
-
-      if (fact == 1.0) { // do not need to multiply 
-	for (int i=0; i<idSize; i++) {
-	  int col = id(i);
-	  if (col < size && col >= 0) {
-	    int startColLoc = colStartA[col];
-	    int endColLoc = colStartA[col+1];
+	if (fact == 1.0)
+	  { // do not need to multiply 
+	    for (int i=0; i<idSize; i++)
+	      {
+		int col = id(i);
+		if (col < size && col >= 0)
+		  {
+		    int startColLoc = colStartA[col];
+		    int endColLoc = colStartA[col+1];
 	    
-	    for (int j=0; j<idSize; j++) {
-	      int row = id(j);
-	      if (row >= col && row < size && row >= 0) {
-		// find place in A using rowA
-		for (int k=startColLoc; k<endColLoc; k++)
-		  if (rowA[k] == row) {
-		    A[k] += m(j,i);
-		    k = endColLoc;
-		  }
-	      }
-	    }  // for j		
-	  } 
-	}  // for i
-      } else {
-	for (int i=0; i<idSize; i++) {
-	  int col = id(i);
-	  if (col < size && col >= 0) {
-	    int startColLoc = colStartA[col];
-	    int endColLoc = colStartA[col+1];
+		    for (int j=0; j<idSize; j++)
+		      {
+			int row = id(j);
+			if (row >= col && row < size && row >= 0)
+			  {
+			    // find place in A using rowA
+			    for (int k=startColLoc; k<endColLoc; k++)
+			      if (rowA[k] == row)
+				{
+				  A[k] += m(j,i);
+				  k = endColLoc;
+				}
+			  }
+		      }  // for j		
+		  } 
+	      }  // for i
+	  }
+	else
+	  {
+	    for (int i=0; i<idSize; i++)
+	      {
+		int col = id(i);
+		if (col < size && col >= 0)
+		  {
+		    int startColLoc = colStartA[col];
+		    int endColLoc = colStartA[col+1];
 
-	    for (int j=0; j<idSize; j++) {
-	      int row = id(j);
-	      if (row >= col && row <size && row >= 0) {
-		// find place in A using rowA
-		for (int k=startColLoc; k<endColLoc; k++)
-		  if (rowA[k] == row) {
-		    A[k] += fact * m(j,i);
-		    k = endColLoc;
-		  }
-	      }
-	    }  // for j		
-	  } 
-	}  // for i
+		    for (int j=0; j<idSize; j++)
+		      {
+			int row = id(j);
+			if (row >= col && row <size && row >= 0)
+			  {
+			    // find place in A using rowA
+			    for (int k=startColLoc; k<endColLoc; k++)
+			      if (rowA[k] == row)
+				{
+				  A[k] += fact * m(j,i);
+				  k = endColLoc;
+				}
+			  }
+		      }  // for j		
+		  } 
+	      }  // for i
+	  }
       }
+    else
+      {
+	if (fact == 1.0)
+	  { // do not need to multiply 
+	    for (int i=0; i<idSize; i++)
+	      {
+		int col = id(i);
+		if (col < size && col >= 0)
+		  {
+		    int startColLoc = colStartA[col];
+		    int endColLoc = colStartA[col+1];
 
-
-    } else {
-    
-      if (fact == 1.0) { // do not need to multiply 
-	for (int i=0; i<idSize; i++) {
-	  int col = id(i);
-	  if (col < size && col >= 0) {
-	    int startColLoc = colStartA[col];
-	    int endColLoc = colStartA[col+1];
-
-	    for (int j=0; j<idSize; j++) {
-	      int row = id(j);
-	      if (row <size && row >= 0) {
-		// find place in A using rowA
-		for (int k=startColLoc; k<endColLoc; k++)
-		  if (rowA[k] == row) {
-		    A[k] += m(j,i);
-		    k = endColLoc;
-		  }
-	      }
-	    }  // for j		
-	  } 
-	}  // for i
-      } else {
-	for (int i=0; i<idSize; i++) {
-	  int col = id(i);
-	  if (col < size && col >= 0) {
-	    int startColLoc = colStartA[col];
-	    int endColLoc = colStartA[col+1];
-	    for (int j=0; j<idSize; j++) {
-	      int row = id(j);
-	      if (row <size && row >= 0) {
-		// find place in A using rowA
-		for (int k=startColLoc; k<endColLoc; k++)
-		  if (rowA[k] == row) {
-		    A[k] += fact * m(j,i);
-		    k = endColLoc;
-		  }
-	      }
-	    }  // for j		
-	  } 
-	}  // for i
+		    for (int j=0; j<idSize; j++)
+		      {
+			int row = id(j);
+			if (row <size && row >= 0)
+			  {
+			    // find place in A using rowA
+			    for (int k=startColLoc; k<endColLoc; k++)
+			      if (rowA[k] == row)
+				{
+				  A[k] += m(j,i);
+				  k = endColLoc;
+				}
+			  }
+		      }  // for j		
+		  } 
+	      }  // for i
+	  }
+	else
+	  {
+	    for (int i=0; i<idSize; i++)
+	      {
+		int col = id(i);
+		if (col < size && col >= 0)
+		  {
+		    int startColLoc = colStartA[col];
+		    int endColLoc = colStartA[col+1];
+		    for (int j=0; j<idSize; j++)
+		      {
+			int row = id(j);
+			if (row <size && row >= 0)
+			  {
+			    // find place in A using rowA
+			    for (int k=startColLoc; k<endColLoc; k++)
+			      if (rowA[k] == row)
+				{
+				  A[k] += fact * m(j,i);
+				  k = endColLoc;
+				}
+			  }
+		      }  // for j		
+		  } 
+	      }  // for i
+	  }
       }
-    }
-
     return 0;
   }
 
