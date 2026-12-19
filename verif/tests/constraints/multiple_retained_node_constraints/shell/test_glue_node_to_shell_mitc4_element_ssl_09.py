@@ -8,6 +8,16 @@ __license__= "GPL"
 __version__= "3.0"
 __email__= "l.pereztato@gmail.com"
 
+
+import math
+import geom
+import xc
+from scipy.constants import g
+from model import predefined_spaces
+from materials import typical_materials
+from postprocess.quick_inquiry import nodal_reactions
+from solution import predefined_solutions
+
 E= 2.1e9 # Young modulus of the steel en N/m2.
 nu= 0.3 # Poisson's ratio.
 h= 0.04 # Thickness (m).
@@ -21,15 +31,6 @@ G= E/(2.0*(1+nu))
 Iy= a**4/12 # Inertia of the leg section (m4).
 Iz= Iy
 J= a**4/7.0 # Cross section torsion constant (m4)
-
-import math
-import geom
-import xc
-from scipy.constants import g
-from model import predefined_spaces
-from materials import typical_materials
-from postprocess.quick_inquiry import nodal_reactions
-from solution import predefined_solutions
 
 def get_quads_from_array(nArray):
     ''' Generate the shell elements that cover the cells defined by the given 
