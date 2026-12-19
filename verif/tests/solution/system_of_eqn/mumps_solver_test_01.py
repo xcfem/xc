@@ -5,7 +5,11 @@
     Reference:  Strength of Material, Part I, Elementary Theory & Problems, pg. 26, problem 10
 
 '''
-from __future__ import print_function
+# Workaround to avoid MPI_Init to hang due to the problem explained
+# here: https://bugs.launchpad.net/ubuntu/+source/hwloc/+bug/2162940?comments=all
+import os
+os.environ.setdefault("HWLOC_COMPONENTS", "-gl")
+# End of the workaround.
 
 import xc
 from model import predefined_spaces
@@ -76,7 +80,9 @@ modelSpace.addLoadCaseToDomain(lp0.name)
 
 # Solution procedure
 solProc= predefined_solutions.PenaltyModifiedNewtonMUMPS(feProblem)
+print('A')
 result= solProc.solve()
+print('B')
 
 nodes.calculateNodalReactions(True,1e-7)
 R1= n4.getReaction[1] 
