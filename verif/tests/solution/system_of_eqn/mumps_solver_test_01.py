@@ -80,9 +80,7 @@ modelSpace.addLoadCaseToDomain(lp0.name)
 
 # Solution procedure
 solProc= predefined_solutions.PenaltyModifiedNewtonMUMPS(feProblem)
-print('A')
 result= solProc.solve()
-print('B')
 
 nodes.calculateNodalReactions(True,1e-7)
 R1= n4.getReaction[1] 
