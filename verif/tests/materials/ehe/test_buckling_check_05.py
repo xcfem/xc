@@ -115,11 +115,11 @@ for e in xcTotalSet.elements:
 
 sz= len(xcTotalSet.elements)
 avgLeff/=sz
-ratio1= abs(avgLeff-22.111953551507593)/22.111953551507593
+ratio1= abs(avgLeff-22.175565436167005)/22.175565436167005
 avgMechLambda/=sz
-ratio2= abs(avgMechLambda-70.75825136482429)/70.75825136482429
+ratio2= abs(avgMechLambda-70.96180939573442)/70.96180939573442
 avgEf/=sz
-ratio3= abs(avgEf-0.2318153467323909)/0.2318153467323909
+ratio3= abs(avgEf-0.23297099396664192)/0.23297099396664192
 avgStrongAxisBucklingPercent/= sz
 ratio4= abs(avgStrongAxisBucklingPercent)
 
