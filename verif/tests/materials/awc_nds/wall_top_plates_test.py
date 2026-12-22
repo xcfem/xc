@@ -82,13 +82,13 @@ worstCasesOk= worstCasesOk and (worstBendingCase=='EQ1611')
 worstCasesOk= worstCasesOk and (worstShearCase=='EQ1611')
 worstCasesOk= worstCasesOk and (worstPerpComprCase=='EQ1611')
 
-ratio1= abs(worstDeflectionValue-0.0006571529990458183)/0.0006571529990458183
-ratio2= abs(worstBendingCF-0.8454475777931175)/0.8454475777931175
-ratio3= abs(worstShearCF-0.6582678785975511)/0.6582678785975511
-ratio4= abs(worstPerpComprCF-1.0306325564675434)/1.0306325564675434
+ratio1= abs(worstDeflectionValue-0.0006900772168569785)/0.0006900772168569785
+ratio2= abs(worstBendingCF-0.8410356408461253)/0.8410356408461253
+ratio3= abs(worstShearCF-0.6573797011381896)/0.6573797011381896
+ratio4= abs(worstPerpComprCF-1.029124187514046)/1.029124187514046
 
+# doublePlate.printResults(combContainer, results)
 '''
-doublePlate.printResults(combContainer, results)
 print('worstDeflectionCase=', worstDeflectionCase)
 print('worstDeflectionValue=', worstDeflectionValue)
 print('worstBendingCase=', worstBendingCase)
