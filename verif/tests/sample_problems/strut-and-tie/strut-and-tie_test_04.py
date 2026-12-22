@@ -66,6 +66,8 @@ reinfSteel= EC2_materials.S500B
 ## Define pier material.
 pierRCSection= def_column_RC_section.RCCircularSection(name= 'pierRCSection', sectionDescr= 'pier section', concrType= concrete, reinfSteelType= reinfSteel, Rext= pierDiameter)
 xcPierSectionMaterial= pierRCSection.defElasticShearSection3d(preprocessor)
+xcPierSectionMaterial.sectionProperties.setAlphaY(-1.0)
+xcPierSectionMaterial.sectionProperties.setAlphaZ(-1.0)
 
 # Define pile cap.
 strutArea= pierRCSection.getAc()/math.sqrt(2)
