@@ -31,8 +31,8 @@ I= 2810e-8 # Inertia of the beam section.
 Iy= I
 Iz= I
 srz= 2.42 # Shear coefficient.
-Az= A/srz
-Ay= A-Az
+# Az= A/srz
+# Ay= A-Az
 nu= 0.3 # Poisson's ratio.
 G= E/(2.0*(1+nu))
 p= 1e5 # Transverse load.
@@ -44,7 +44,7 @@ nodes= preprocessor.getNodeHandler
 modelSpace= predefined_spaces.StructuralMechanics3D(nodes)
 
 # Materials definition
-scc= typical_materials.defElasticShearSection3d(preprocessor, name= "scc",A= A,E= E,G= G,Iy= Iy, Iz= Iz,J= Iy/100.0, alpha_y= Ay/A, alpha_z= Az/A)
+scc= typical_materials.defElasticShearSection3d(preprocessor, name= "scc",A= A,E= E,G= G,Iy= Iy, Iz= Iz,J= Iy/100.0, alpha_y= -1.0, alpha_z= -1.0)
 
 # Problem geometry
 points= preprocessor.getMultiBlockTopology.getPoints
