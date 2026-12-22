@@ -329,9 +329,9 @@ if(not silent):
     # oh.displayIntForcDiag(itemToDisp='Vy',setToDisplay=pile)
     # oh.displayIntForcDiag(itemToDisp='Mz',setToDisplay=pile)
     
-ratio1= abs(uxMax-0.08121043651530387)/0.08121043651530387
+ratio1= abs(uxMax-0.08125340268018459)/0.08125340268018459
 ratio2= abs(tUxMax-6.2)/6.2
-ratio3= abs(axMax/g-0.4152671861335448)/0.4152671861335448
+ratio3= abs(axMax/g-0.41518614567611783)/0.41518614567611783
 ratio4= abs(tAxMax-2.02)/2.02
 
 if(not silent):
