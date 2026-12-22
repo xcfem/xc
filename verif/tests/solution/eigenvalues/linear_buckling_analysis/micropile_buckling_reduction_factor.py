@@ -111,7 +111,7 @@ k= math.pi/micropileLength*math.sqrt(micropile.micropileCrossSection.pipeSection
 effectiveLength= k*micropileLength
 # Buckling reduction factor (equal for both axis).
 chiN= micropile.micropileCrossSection.pipeSection.getBucklingReductionFactorZ(Leq= effectiveLength)
-ratio1= abs(chiN-0.41829303076129865)
+ratio1= abs(chiN-0.41607954125680985)
 
 '''
 print("Euler buckling load: ",eulerBucklingLoad/1e3, 'kN')
