@@ -27,7 +27,7 @@ The main capabilities of the program:
 	- Wood structures and masonry structures (in progress...).
 - Interface with Industry Foundation Classes through <a href="http://ifcquery.com/" target="_new"> IFC++</a> (in progress...).
 - Interface with SCIA Engineering (in progress...).
-- Component-based finite element method (CBFEM) for analysis and design of steel conections (in progress...).
+- Component-based finite element method (CBFEM) for analysis and design of steel connections (in progress...).
 
 ![CBFEM: connection capacity factor](./doc/screenshots/connection_capacity_factor.png)
 
