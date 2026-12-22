@@ -37,6 +37,7 @@ modelSpace= predefined_spaces.StructuralMechanics2D(nodes)
 structuralPanelGeom= AWCNDS_materials.PlywoodPanelSection('TECO 32/16', b=1.0, h= 0.594*0.0254, shear_constant= 3)
 plywood= typical_materials.MaterialData(name='TECO 32/16',E=4161501119.15,nu=0.2,rho=500)
 section= structuralPanelGeom.defElasticShearSection2d(preprocessor,plywood)
+section.sectionProperties.setAlpha(-1.0) # Euler-Bernouilli behaviiour.
 EI= section.sectionProperties.EI()
 EIRef= 126500*4.44822*(0.0254)**2/0.3048
 
