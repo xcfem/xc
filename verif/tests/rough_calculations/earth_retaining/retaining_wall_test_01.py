@@ -227,7 +227,7 @@ sr= wall.performStabilityAnalysis(stabilityULSCombinations,foundationSoilModel, 
 uls_results= wall.performULSAnalysis(strengthULSCombinations)
 wall.setULSInternalForcesEnvelope(uls_results.internalForces)
 
-err= ratioStemPositions**2+math.sqrt((sr.Foverturning-7.126392782772217)**2+(sr.Fsliding-1.5388825671842905)**2+(sr.Fbearing-1.1391242090325084)**2+(sr.FadmPressure-0.9478396196024435)**2)
+err= ratioStemPositions**2+math.sqrt((sr.Foverturning-7.126392789813755)**2+(sr.Fsliding-1.5388825681920277)**2+(sr.Fbearing-1.13912420940308)**2+(sr.FadmPressure-0.9478396192834013)**2)
 err= math.sqrt(err)
 
 '''

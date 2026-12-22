@@ -57,6 +57,8 @@ Once the analyst has defined the model, the next step is to define the analysis 
 - [Celestial OpenSeesing](https://portwooddigital.com/2025/09/14/celestial-openseesing/)
 - [The OpenSees Are Pounding](https://openseesdigital.com/2026/10/11/the-opensees-are-pounding/)
 - [Heat Conduction in OpenSees](https://openseesdigital.com/2026/10/15/heat-conduction-in-opensees/)
+#### Rayleigh damping.
+- [Rayleigh damping](https://help.scia.net/25.0/en/analysis/modal_analysis_and_dynamics_and_seismicity/dynamics_basics/harmonic_damping_rayleigh.htm)
 
 ### Eigenvalue analysis
  - [NAFEMS Test P18.FV2](https://openseesdigital.com/nafems/fv2/)
