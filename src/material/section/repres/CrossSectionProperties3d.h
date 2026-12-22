@@ -122,6 +122,7 @@ class CrossSectionProperties3d: public CrossSectionProperties2d
     inline double GAAlphaZ(void) const
       { return G()*getAvz(); }
     double getRadiusOfGyrationZ(void) const;
+    double elasticBeamShearFactorZ(const double &L) const;
     double getRadiusOfGyrationY(void) const;
     bool checkProductOfInertia(const double &tol) const;
 

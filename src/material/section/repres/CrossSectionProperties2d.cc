@@ -126,6 +126,13 @@ double XC::CrossSectionProperties2d::getI2(void) const
 double XC::CrossSectionProperties2d::getRadiusOfGyration(void) const
   { return sqrt(this->i/this->A()); }
 
+//! @brief Return the ratio of bending to shear flexibility, phi = 12EIy/(G Avz L^2).  Zero when the
+//! section has no shear flexibility, which makes every formula where this function is used collapse
+//! to its Euler-Bernoulli form.
+double XC::CrossSectionProperties2d::elasticBeamShearFactorY(const double &L) const
+  { return elastic_beam_shear_factor(this->E(), this->I(), this->G(), this->getAvy(), L); }
+
+
 //! @brief Returns the principal axis of inertia.
 PrincipalAxes2D XC::CrossSectionProperties2d::getInertiaAxes(void) const
   {

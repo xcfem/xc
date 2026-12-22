@@ -178,36 +178,27 @@ void XC::Beam2dUniformLoad::addReactionsInBasicSystem(const std::vector<double> 
 //! @param loadFactor Load factor.
 //! @param q0 Consistent load vector.
 //! @param release Moment release: 0=none, 1=I, 2=J, 3=I,J
-void XC::Beam2dUniformLoad::addFixedEndForcesInBasicSystem(const std::vector<double> &Li,const double &loadFactor, FVector &q0, int releasey, int releasez) const
+void XC::Beam2dUniformLoad::addFixedEndForcesInBasicSystem(const std::vector<double> &Li,const double &loadFactor, FVector &q0, int releasey, int releasez, const double &shearFactorY, const double &shearFactorZ) const
   {
     const double wy = WTrans()*loadFactor;  // Transverse
     const double wx = WAxial()*loadFactor;  // Axial (+ve from node I to J)
 
     const double L= Li[0];
     //Forces over element.
-    const double Mz = wy*L*L/12.0; // z bending moment at the ends of the element.
-    const double P = wx*L; //Axial force at the back end.
+    const double V= 0.5*wy*L; // Shear force in the element ends.
+    const double M= V*L/6.0; // z bending moment at the ends of the element: wy*L*L/12
+    const double P= wx*L; //Axial force at the back end.
 
     // Fixed end forces in basic system
     q0[0]-= 0.5*P;
-    if(releasez == 0)
-      {
-        q0[1]-= Mz;
-        q0[2]+= Mz;
-      }
-    else if(releasez == 1)
-      { q0[2]+= wy*L*L/8;  }
-    else if(releasez == 2)
-      { q0[1]-= wy*L*L/8; }
-    else if(releasez == 3)
-      {
-        // Nothing to do
-      }
-    else
-      std::cerr << getClassName() << "::" << __FUNCTION__
-	        << " z-axis release value (" << releasez
-	        << ") not valid. Must be between 0 and 3."
-	        << std::endl;
+    double MI= -M;
+    double MJ= M;
+    // mEBz[0]+= MI;  // for the DDM sensitivity of q0
+    // mEBz[1]+= MJ;
+    elastic_beam_end_moments(MI, MJ, shearFactorY, releasez);
+    q0[1]+= MI;
+    q0[2]+= MJ;
+    
     if(releasey!=0)
       std::cerr << getClassName() << "::" << __FUNCTION__
 		<< " y-axis release value (" << releasey
