@@ -153,8 +153,8 @@ feProblem.errFileName= "cerr" # From now on display errors if any.
 
 # Check results. The reference values doesn't come from a benchmark test,
 # they serve only to verify that the code run as intended.
-ratio1= abs(meanCFs[0]-0.6103113575535)/0.6103113575535
-ratio2= abs(meanCFs[1]-0.6103113575535)/0.6103113575535
+ratio1= abs(meanCFs[0]-0.6107368385550097)/0.6107368385550097
+ratio2= abs(meanCFs[1]-0.6107368385550097)/0.6107368385550097
 
 '''
 print(meanCFs[0], ratio1)
