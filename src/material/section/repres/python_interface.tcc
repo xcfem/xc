@@ -41,7 +41,11 @@ const double &(XC::CrossSectionProperties2d::*getAlpha)(void) const= &XC::CrossS
 const double &(XC::CrossSectionProperties2d::*getI)(void) const= &XC::CrossSectionProperties2d::I;
 class_<XC::CrossSectionProperties2d, bases<XC::CrossSectionProperties1d> >("CrossSectionProperties2d")
   .add_property("G", make_function( getG, return_value_policy<return_by_value>() ), &XC::CrossSectionProperties2d::setG,"Shear modulus.")
-  .add_property("Alpha", make_function( getAlpha, return_value_policy<return_by_value>() ), &XC::CrossSectionProperties2d::setAlpha,"Shear reduction factor.")
+  .def("getAlpha", make_function( getAlpha, return_value_policy<return_by_value>() ),"Get the shear reduction factor.")
+  .def("setAlpha", &XC::CrossSectionProperties2d::setAlpha,"Set the shear reduction factor.")
+  .add_property("Alpha", make_function( getAlpha, return_value_policy<return_by_value>() ), &XC::CrossSectionProperties2d::setAlpha,"Get/set the shear reduction factor.")
+  .def("getAvy", &XC::CrossSectionProperties2d::getAvy, "Get the shear area.")
+  .def("setAvy", &XC::CrossSectionProperties2d::setAvy, "Set the shear area.")
   .add_property("I", make_function( getI, return_value_policy<return_by_value>() ), &XC::CrossSectionProperties2d::setI, "Moment of inertia.")
   .add_property("i", &XC::CrossSectionProperties2d::getRadiusOfGyration, "Radius of gyration.")
   .def("EI", &XC::CrossSectionProperties2d::EI, "Flexural stiffness.")
@@ -62,8 +66,19 @@ class_<XC::CrossSectionProperties3d, bases<XC::CrossSectionProperties2d> >("Cros
   .add_property("iz", &XC::CrossSectionProperties3d::getRadiusOfGyrationZ, "Radius of gyration about z axis.")
   .add_property("iy", &XC::CrossSectionProperties3d::getRadiusOfGyrationY, "Radius of gyration about y axis.")
   .add_property("J", make_function( getJ, return_value_policy<return_by_value>() ), &XC::CrossSectionProperties3d::setJ)
+// Y shear.
+  .def("getAlphaY", make_function( getAlphaY, return_value_policy<return_by_value>() ),"Get the shear reduction factor on y axis.")
+  .def("setAlphaY", &XC::CrossSectionProperties3d::setAlphaY,"Set the shear reduction factor on y axis.")
   .add_property("AlphaY", make_function( getAlphaY, return_value_policy<return_by_value>() ), &XC::CrossSectionProperties3d::setAlphaY,"Shear reduction factor on y axis.")
-  .add_property("AlphaZ", make_function( getAlphaZ, return_value_policy<return_by_value>() ), &XC::CrossSectionProperties3d::setAlphaZ,"Shear reduction factor on y axis.")
+  .def("getAvy", &XC::CrossSectionProperties3d::getAvy, "Get the shear area on y axis.")
+  .def("setAvy", &XC::CrossSectionProperties3d::setAvy, "Set the shear area on y axis.")
+// Z shear.
+  .def("getAlphaZ", make_function( getAlphaZ, return_value_policy<return_by_value>() ),"Get the shear reduction factor on z axis.")
+  .def("setAlphaZ", &XC::CrossSectionProperties3d::setAlphaZ,"Set the shear reduction factor on z axis.")
+  .add_property("AlphaZ", make_function( getAlphaZ, return_value_policy<return_by_value>() ), &XC::CrossSectionProperties3d::setAlphaZ,"Shear reduction factor on z axis.")
+  .def("getAvz", &XC::CrossSectionProperties3d::getAvz, "Get the shear area on z axis.")
+  .def("setAvz", &XC::CrossSectionProperties3d::setAvz, "Set the shear area on z axis.")
+
   .def("EA", &XC::CrossSectionProperties3d::EA, "Tensional stiffness.")
   .def("GAy", &XC::CrossSectionProperties3d::GAAlphaY, "Shear stiffness along y axis.")
   .def("GAz", &XC::CrossSectionProperties3d::GAAlphaZ, "Shear stiffness along z axis.")

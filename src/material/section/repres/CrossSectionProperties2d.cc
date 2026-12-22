@@ -360,10 +360,11 @@ void XC::CrossSectionProperties2d::Print(std::ostream &s, int flag) const
       {}
     else
       {
-        s << "CrossSectionProperties2d, E: " << E() << std::endl;
-        s << "\t G: " << G() << std::endl;
-        s << "\t A: " << A() << std::endl;
-        s << "\tI: " << I();
+        s << "CrossSectionProperties2d, E: " << E() << std::endl
+	  << "\t G: " << G() << std::endl
+	  << "\t A: " << A() << std::endl
+	  << "\tI: " << I()
+	  << "\talpha= " << this->Alpha();
       }
   }
 

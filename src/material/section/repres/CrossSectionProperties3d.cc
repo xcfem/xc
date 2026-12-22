@@ -517,11 +517,13 @@ void XC::CrossSectionProperties3d::Print(std::ostream &s, int flag) const
     else
       {
         s << "CrossSectionProperties3d, E: " << E() << std::endl;
-        s << "\t A: " << A() << std::endl;
-        s << "\t Iz: " << Iz() << std::endl;
-        s << "\t Iy: " << Iy() << std::endl;
-        s << "\t Iyz: " << Iyz() << std::endl;
-        s << "\t J: " << J();
+        s << "\t A: " << A() << std::endl
+	  << "\t Iz: " << Iz() << std::endl
+	  << "\t Iy: " << Iy() << std::endl
+	  << "\t Iyz: " << Iyz() << std::endl
+	  << "\t J: " << J()<< std::endl
+	  << "\t alpha_y: " << AlphaY()
+	  << "\t alpha_z: " << AlphaZ();
       }
   }
 
