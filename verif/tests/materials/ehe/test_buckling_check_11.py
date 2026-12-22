@@ -60,6 +60,8 @@ corot2= modelSpace.newCorotCrdTransf("corot2", xzVector= xc.Vector([0,-1,0]))
 
 ## Finite element material
 xcSection= rcSection.defElasticShearSection3d(preprocessor)
+xcSection.sectionProperties.setAlphaY(-1) # Set Euler-Bernouilli behavior.
+xcSection.sectionProperties.setAlphaZ(-1)
 modelSpace.setDefaultMaterial(xcSection)
 ## Finite element type.
 modelSpace.setDefaultCoordTransf(corot1)
