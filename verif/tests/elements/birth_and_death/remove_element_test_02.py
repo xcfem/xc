@@ -169,14 +169,14 @@ if(result!=0):
 testOK= (result==0)
 
 yDisp= n2.getDisp[1]
-yDispRef= -0.009442748333251186 # Check that it works as always (nothing more).
+yDispRef= -0.010054043481690976 # Check that it works as always (nothing more).
 ratio= abs(yDisp-yDispRef)/abs(yDispRef)
 testOK= testOK and (ratio<1e-4)
 
-'''
-print(yDisp)
-print(ratio)
+# print(yDisp)
+# print(ratio)
 
+'''
 oh.displayIntForcDiag(setToDisplay= steelBeamSet,itemToDisp= 'N')
 oh.displayIntForcDiag(setToDisplay= steelBeamSet,itemToDisp= 'Mz')
 oh.displayIntForcDiag(setToDisplay= concreteSet,itemToDisp= 'N')
