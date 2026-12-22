@@ -44,6 +44,8 @@ modelSpace= predefined_spaces.StructuralMechanics3D(nodes)
 
 # Materials definition
 scc= typical_materials.defElasticShearSection3d(preprocessor, name= "scc",A= A,E= E,G= G,Iy= Iy, Iz= Iz,J= Iy/100.0, alpha_y= Ay/A, alpha_z= Az/A)
+scc.sectionProperties.setAlphaY(-1.0) # Set Euler-Bernouilli behaviour.
+scc.sectionProperties.setAlphaZ(-1.0)
 
 # Problem geometry
 points= preprocessor.getMultiBlockTopology.getPoints
