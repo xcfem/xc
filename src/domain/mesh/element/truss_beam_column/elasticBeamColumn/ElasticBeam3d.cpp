@@ -82,7 +82,8 @@ XC::Matrix XC::ElasticBeam3d::kb(6,6);
 //! @brief Default constructor.
 //! @param tag: element identifier.
 XC::ElasticBeam3d::ElasticBeam3d(int tag)
-  :ElasticBeam3dBase(tag,ELE_TAG_ElasticBeam3d), releasez(0), releasey(0),
+  :ElasticBeam3dBase(tag,ELE_TAG_ElasticBeam3d),
+   releasez(0), releasey(0),
    q(), q0(), p0()
   { load.reset(12); }
 
@@ -92,7 +93,8 @@ XC::ElasticBeam3d::ElasticBeam3d(int tag)
 //! @param trf: coordinate transformation for the element.
 XC::ElasticBeam3d::ElasticBeam3d(int tag,const Material *m,const CrdTransf *trf)
   : ElasticBeam3dBase(tag,ELE_TAG_ElasticBeam3d, m, trf),
-    releasez(0), releasey(0), q(), q0(), p0()
+    releasez(0), releasey(0),
+    q(), q0(), p0()
   { load.reset(12); }
 
 //! @brief Constructor.
@@ -231,31 +233,57 @@ const XC::Matrix &XC::ElasticBeam3d::getTangentStiff(void) const
     kb(0,0) = EAoverL;
     kb(5,5) = GJoverL;
     
-    const double EIz2= 2.0*sprop.Iz()*E; // 2EIz
+    const double EIz= sprop.Iz()*E; // EIz
+    const double EIz2= 2.0*EIz; // 2EIz
     const double EIz4= 2.0*EIz2; // 4EIz
     if(releasez == 0)
       {
-	q.Mz1()= EIz4*v(1) + EIz2*v(2); //z bending moment in node 1: 4EI*v(1)+2EI*v(2).
-	q.Mz2()= EIz2*v(1) + EIz4*v(2); //z bending moment in node 2: 2EI*v(1)+4EI*v(2).
-	const double EIzoverL2= EIz2/L;	// 2EIz/L
-	const double EIzoverL4= EIz4/L; // 4EIz/L
+	double EIzoverL2= EIz2/L; // 2EIz/L
+	double EIzoverL4= EIz4/L; // 4EIz/L
+	const double Avy= sprop.getAvy();
+	const double G= sprop.G();
+	if(G > 0 && Avy > 0.0)
+	  {
+	    const double a= 1 + 3*EIz/(G*Avy*L*L);
+	    const double b= 1 - 6*EIz/(G*Avy*L*L);
+	    const double B= 3*a/(4*a*a-b*b);
+	    const double C= 3*b/(4*a*a-b*b);
+	    EIzoverL4*= B;
+	    EIzoverL2*= C;
+	  }
+	q.Mz1()= (EIzoverL4*v(1) + EIzoverL2*v(2))*L; //z bending moment in node 1: 4EI/L*v(1)+2EI/L*v(2).
+	q.Mz2()= (EIzoverL2*v(1) + EIzoverL4*v(2))*L; //z bending moment in node 2: 2EI/L*v(1)+4EI/L*v(2).
         kb(1,1) = kb(2,2)= EIzoverL4;
         kb(2,1) = kb(1,2)= EIzoverL2;
       }
     else if(releasez == 1) // release node I
       {
 	q.Mz1()= 0.0; //z bending moment in node 1
-        const double EIz3 = 3.0*sprop.Iz()*E;
-	q.Mz2()= EIz3*v(2); //z bending moment in node 2: 3EI*v(2).
-        const double EIzoverL3 = EIz3/L;
+        const double EIz3 = 3.0*EIz;
+        double EIzoverL3 = EIz3/L;
+	const double Avy= sprop.getAvy();
+	const double G= sprop.G();
+	if (G > 0 && Avy > 0)
+	  {
+	    const double a= 1 + 3*EIz/(G*Avy*L*L);
+	    EIzoverL3/= a;
+	  }    
+	q.Mz2()= EIzoverL3*v(2)*L; //z bending moment in node 2: 3EI/L*v(2).
         kb(2,2)= EIzoverL3;
       }
     else if(releasez == 2) // release node J
       {
 	q.Mz2()= 0.0; //z bending moment in node 2
-        const double EIz3 = 3.0*sprop.Iz()*E;
-	q.Mz1()= EIz3*v(1); //z bending moment in node 1: 4EI*v(1).
-        const double EIzoverL3 = EIz3/L;
+        const double EIz3 = 3.0*EIz;
+        double EIzoverL3 = EIz3/L;
+	const double Avy= sprop.getAvy();
+	const double G= sprop.G();
+	if (G > 0 && Avy > 0)
+	  {
+	    const double a= 1 + 3*EIz/(G*Avy*L*L);
+	    EIzoverL3/= a;
+	  }       
+	q.Mz1()= EIzoverL3*v(1)*L; //z bending moment in node 1: 4EI/L*v(1).
         kb(1,1) = EIzoverL3;
       }
     else if(releasez == 3) // release both nodes I and J.
@@ -264,32 +292,58 @@ const XC::Matrix &XC::ElasticBeam3d::getTangentStiff(void) const
 	q.Mz2()= 0.0; //z bending moment in node 2
       }
 
-    const double EIy2= 2.0*sprop.Iy()*E; // 2EIy
+    const double EIy= sprop.Iy()*E; // EIy
+    const double EIy2= 2.0*EIy; // 2EIy
     const double EIy4= 2.0*EIy2; // 4EIy
     if(releasey == 0)
       {
-        q.My1()= EIy4*v(3) + EIy2*v(4); //y bending moment in node 1: 4EI*v(3)+2EI*v(4).
-        q.My2()= EIy2*v(3) + EIy4*v(4); //y bending moment in node 2: 2EI*v(3)+4EI*v(4).
-	const double EIyoverL2= EIy2/L;	// 2EIy/L
-	const double EIyoverL4= EIy4/L; // 4EIy/L
+	double EIyoverL2= EIy2/L; // 2EIy/L
+	double EIyoverL4= EIy4/L; // 4EIy/L
+	const double Avz= sprop.getAvz();
+	const double G= sprop.G();
+	if (G > 0 && Avz > 0.0)
+	  {
+	    const double a= 1 + 3*EIy/(G*Avz*L*L);
+	    const double b= 1 - 6*EIy/(G*Avz*L*L);
+	    const double B= 3*a/(4*a*a-b*b);
+	    const double C= 3*b/(4*a*a-b*b);
+	    EIyoverL4*= B;
+	    EIyoverL2*= C;
+	  }    
+        q.My1()= (EIyoverL4*v(3) + EIyoverL2*v(4))*L; //y bending moment in node 1: 4EI*v(3)+2EI*v(4).
+        q.My2()= (EIyoverL2*v(3) + EIyoverL4*v(4))*L; //y bending moment in node 2: 2EI*v(3)+4EI*v(4).
         kb(3,3) = kb(4,4)= EIyoverL4;
         kb(4,3) = kb(3,4)= EIyoverL2;
       }
     else if(releasey == 1) // release node I
       {
 	q.My1()= 0.0; //y bending moment in node 1
-        const double EIy3 = 3.0*sprop.Iy()*E;
-	q.My2()= EIy3*v(2); //y bending moment in node 2: 3EI/L*v(2).
-        const double EIyoverL3 = EIy3/L;
+        const double EIy3 = 3.0*EIy;
+        double EIyoverL3 = EIy3/L;
+	const double Avz= sprop.getAvz();
+	const double G= sprop.G();
+	if (G > 0 && Avz > 0)
+	  {
+	    const double a= 1 + 3*EIy/(G*Avz*L*L);
+	    EIyoverL3/= a;
+	  }        
+	q.My2()= EIyoverL3*v(4)*L; //y bending moment in node 2: 3EI/L*v(4).
         kb(4,4)= EIyoverL3;
       }
     else if(releasey == 2) // release node J
       {
 	q.My2()= 0.0; //y bending moment in node 2
         const double EIy3 = 3.0*sprop.Iy()*E;
-	q.My1()= EIy3*v(1); //y bending moment in node 1: 4EI/L*v(1).
-        const double EIyoverL3 = EIy3/L;
-        kb(3,3) = EIyoverL3;
+        double EIyoverL3 = EIy3/L;
+	const double Avz= sprop.getAvz();
+	const double G= sprop.G();
+	if(G > 0 && Avz > 0)
+	  {
+	    const double a= 1 + 3*EIy/(G*Avz*L*L);
+	    EIyoverL3/= a;
+	  }
+	q.My1()= EIyoverL3*v(3)*L; //y bending moment in node 1: 4EI/L*v(3).
+        kb(3,3)= EIyoverL3;
       }
     else if(releasey == 3) // release both nodes I and J.
       {
@@ -331,46 +385,99 @@ const XC::Matrix &XC::ElasticBeam3d::getInitialStiff(void) const
 
     const double L = theCoordTransf->getInitialLength();
     const double oneOverL = 1.0/L;
-    const double EoverL   = sprop.E()*oneOverL;
-    const double EAoverL  = sprop.A()*EoverL; // EA/L
-    const double GJoverL = sprop.GJ()*oneOverL; // GJ/L
+    const double E= sprop.E();
+    const double EoverL= E*oneOverL;
+    const double EAoverL= sprop.A()*EoverL; // EA/L
+    const double GJoverL= sprop.GJ()*oneOverL; // GJ/L
 
     kb.Zero();
     kb(0,0) = EAoverL;
     kb(5,5) = GJoverL;
 
     const double Iz= sprop.Iz();
+    const double EIz= Iz*E; // EIz
     if(releasez == 0)
       {
-        const double EIzoverL2 = 2.0*Iz*EoverL;	// 2EIz/L
-        const double EIzoverL4 = 2.0*EIzoverL2;	// 4EIz/L
+        double EIzoverL2 = 2.0*Iz*EoverL; // 2EIz/L
+        double EIzoverL4 = 2.0*EIzoverL2; // 4EIz/L
+	const double Avy= sprop.getAvy();
+	const double G= sprop.G();
+	if(G > 0 && Avy > 0.0)
+	  {
+	    const double a= 1 + 3*EIz/(G*Avy*L*L);
+	    const double b= 1 - 6*EIz/(G*Avy*L*L);
+	    const double B= 3*a/(4*a*a-b*b);
+	    const double C= 3*b/(4*a*a-b*b);
+	    EIzoverL4*= B;
+	    EIzoverL2*= C;
+	  }
         kb(1,1) = kb(2,2) = EIzoverL4;
         kb(2,1) = kb(1,2) = EIzoverL2;
       }
     else if(releasez == 1) // release node I
       {
-        kb(2,2) = 3.0*Iz*EoverL;
+        kb(2,2)= 3.0*Iz*EoverL;
+	const double Avy= sprop.getAvy();
+	const double G= sprop.G();
+	if (G > 0 && Avy > 0)
+	  {
+	    const double a= 1 + 3*EIz/(G*Avy*L*L);
+	    kb(2,2)/= a;
+	  }    
       }
     else if(releasez == 2) // release node J
       {
         kb(1,1) = 3.0*Iz*EoverL;
+	const double Avy= sprop.getAvy();
+	const double G= sprop.G();
+	if (G > 0 && Avy > 0)
+	  {
+	    const double a= 1 + 3*EIz/(G*Avy*L*L);
+	    kb(1,1)/= a;
+	  }       
       }
 
     const double Iy= sprop.Iy();
+    const double EIy= Iy*E; // EIy
     if(releasey == 0)
       {
         double EIyoverL2 = 2.0*Iy*EoverL;		// 2EIy/L
         double EIyoverL4 = 2.0*EIyoverL2;		// 4EIy/L
+	const double Avz= sprop.getAvz();
+	const double G= sprop.G();
+	if (G > 0 && Avz > 0.0)
+	  {
+	    const double a= 1 + 3*EIy/(G*Avz*L*L);
+	    const double b= 1 - 6*EIy/(G*Avz*L*L);
+	    const double B= 3*a/(4*a*a-b*b);
+	    const double C= 3*b/(4*a*a-b*b);
+	    EIyoverL4*= B;
+	    EIyoverL2*= C;
+	  }
         kb(3,3) = kb(4,4) = EIyoverL4;
         kb(4,3) = kb(3,4) = EIyoverL2;
       }
     else if(releasey == 1) // release node I
       {
-        kb(4,4) = 3.0*Iy*EoverL;
+        kb(4,4)= 3.0*Iy*EoverL;
+	const double Avz= sprop.getAvz();
+	const double G= sprop.G();
+	if (G > 0 && Avz > 0)
+	  {
+	    const double a= 1 + 3*EIy/(G*Avz*L*L);
+	    kb(4,4)/= a;
+	  }        
       }
     else if(releasey == 2) // release node J
       {
-        kb(3,3) = 3.0*Iy*EoverL;
+        kb(3,3)= 3.0*Iy*EoverL;
+	const double Avz= sprop.getAvz();
+	const double G= sprop.G();
+	if(G > 0 && Avz > 0)
+	  {
+	    const double a= 1 + 3*EIy/(G*Avz*L*L);
+	    kb(3,3)/= a;
+	  }
       }   
     
     static Matrix retval;
@@ -433,7 +540,10 @@ int XC::ElasticBeam3d::addLoad(ElementalLoad *theLoad, double loadFactor)
           {
             const double L = theCoordTransf->getInitialLength();
             beamMecLoad->addReactionsInBasicSystem({L},loadFactor,p0); // Accumulate reactions in basic system
-            beamMecLoad->addFixedEndForcesInBasicSystem({L},loadFactor,q0, releasey, releasez); // Fixed end forces in basic system
+	    const CrossSectionProperties3d &sprop= getSectionProperties();
+	    const double shearFactorY= sprop.elasticBeamShearFactorY(L);
+	    const double shearFactorZ= sprop.elasticBeamShearFactorZ(L);
+            beamMecLoad->addFixedEndForcesInBasicSystem({L},loadFactor,q0, this->releasey, this->releasez, shearFactorY, shearFactorZ); // Fixed end forces in basic system
           }
         else if(const BeamStrainLoad *strainLoad= dynamic_cast<const BeamStrainLoad *>(theLoad)) //Prescribed strains.
           {
@@ -506,22 +616,53 @@ const XC::Vector &XC::ElasticBeam3d::getResistingForce(void) const
 
     if(releasez==0)
       {
-	const double EIz2= 2.0*sprop.Iz()*E; // 2EIz
-	const double EIz4= 2.0*EIz2; // 4EIz
-        q.Mz1()= EIz4*v(1) + EIz2*v(2); //z bending moment in node 1: 4EI*v(1)+2EI*v(2).
-        q.Mz2()= EIz2*v(1) + EIz4*v(2); //z bending moment in node 2: 2EI*v(1)+4EI*v(2).
+	const double L = theCoordTransf->getInitialLength();
+	const double EIz= sprop.Iz()*E; // EIz
+    	double EIzoverL2= 2.0*EIz/L; // 2EIz/L
+	double EIzoverL4= 2.0*EIzoverL2; // 4EIz/L
+	const double Avy= sprop.getAvy();
+	const double G= sprop.G();
+	if(G > 0 && Avy > 0.0)
+	  {
+	    const double a= 1 + 3*EIz/(G*Avy*L*L);
+	    const double b= 1 - 6*EIz/(G*Avy*L*L);
+	    const double B= 3*a/(4*a*a-b*b);
+	    const double C= 3*b/(4*a*a-b*b);
+	    EIzoverL4*= B;
+	    EIzoverL2*= C;
+	  }
+        q.Mz1()= (EIzoverL4*v(1) + EIzoverL2*v(2))*L; //z bending moment in node 1: 4EI*v(1)+2EI*v(2).
+        q.Mz2()= (EIzoverL2*v(1) + EIzoverL4*v(2))*L; //z bending moment in node 2: 2EI*v(1)+4EI*v(2).
       }
     else if(releasez==1)
       {
         q.Mz1()= 0.0;
-        const double EIz3= 3.0*sprop.Iz()*E; // 3EIz
-        q.Mz2()= EIz3*v(2);
+	const double L = theCoordTransf->getInitialLength();
+	const double EIz= sprop.Iz()*E; // EIz
+        double EIzoverL3= 3.0*EIz/L; // 3EIz/L
+	const double Avy= sprop.getAvy();
+	const double G= sprop.G();
+	if (G > 0 && Avy > 0)
+	  {
+	    const double a= 1 + 3*EIz/(G*Avy*L*L);
+	    EIzoverL3/= a;
+	  }    
+        q.Mz2()= EIzoverL3*v(2)*L;
       }
     else if(releasez == 2)
       {
-        const double EIz3= 3.0*sprop.Iz()*E; // 3EIz
-        q.Mz1()= EIz3*v(1);
         q.Mz2()= 0.0;
+	const double L = theCoordTransf->getInitialLength();
+	const double EIz= sprop.Iz()*E; // EIz
+        double EIzoverL3= 3.0*EIz/L; // 3EIz
+	const double Avy= sprop.getAvy();
+	const double G= sprop.G();
+	if (G > 0 && Avy > 0)
+	  {
+	    const double a= 1 + 3*EIz/(G*Avy*L*L);
+	    EIzoverL3/= a;
+	  }       
+        q.Mz1()= EIzoverL3*v(1)*L;
       }
     if(releasez == 3)
       {
@@ -529,30 +670,61 @@ const XC::Vector &XC::ElasticBeam3d::getResistingForce(void) const
         q.Mz2()= 0.0;
      }
     
+    const double EIy= sprop.Iy()*E; // EIy
+    const double EIy2= 2.0*EIy; // 2EIy
+    const double EIy4= 2.0*EIy2; // 4EIy
     if(releasey==0)
       {
-	const double EIy2= 2.0*sprop.Iy()*E; // 2EIy
-	const double EIy4= 2.0*EIy2; // 4EIy
-        q.My1()= EIy4*v(3) + EIy2*v(4); //y bending moment in node 1: 4EI*v(3)+2EI*v(4).
-        q.My2()= EIy2*v(3) + EIy4*v(4); //y bending moment in node 2: 2EI*v(3)+4EI*v(4).
+	const double L = theCoordTransf->getInitialLength();
+	double EIyoverL2= EIy2/L; // 2EIy/L
+	double EIyoverL4= EIy4/L; // 4EIy/L
+	const double Avz= sprop.getAvz();
+	const double G= sprop.G();
+	if (G > 0 && Avz > 0.0)
+	  {
+	    const double a= 1 + 3*EIy/(G*Avz*L*L);
+	    const double b= 1 - 6*EIy/(G*Avz*L*L);
+	    const double B= 3*a/(4*a*a-b*b);
+	    const double C= 3*b/(4*a*a-b*b);
+	    EIyoverL4*= B;
+	    EIyoverL2*= C;
+	  }    
+        q.My1()= (EIyoverL4*v(3) + EIyoverL2*v(4))*L; //y bending moment in node 1: 4EI/L*v(3)+2EI/L*v(4).
+        q.My2()= (EIyoverL2*v(3) + EIyoverL4*v(4))*L; //y bending moment in node 2: 2EI/L*v(3)+4EI/L*v(4).
       }
     else if(releasey==1)
       {
         q.My1()= 0.0;
-        const double EIy3= 3.0*sprop.Iy()*E; // 3EIy
-        q.My2()= EIy3*v(2);
+	const double L = theCoordTransf->getInitialLength();
+        double EIyoverL3= 3.0*EIy/L; // 3EIy/L
+	const double Avz= sprop.getAvz();
+	const double G= sprop.G();
+	if (G > 0 && Avz > 0)
+	  {
+	    const double a= 1 + 3*EIy/(G*Avz*L*L);
+	    EIyoverL3/= a;
+	  }        
+        q.My2()= EIyoverL3*v(4)*L;
       }
     else if(releasey == 2)
       {
-        const double EIy3= 3.0*sprop.Iy()*E; // 3EIy
-        q.My1()= EIy3*v(1);
         q.My2()= 0.0;
+	const double L = theCoordTransf->getInitialLength();
+        double EIyoverL3= 3.0*EIy/L; // 3EIy/L
+	const double Avz= sprop.getAvz();
+	const double G= sprop.G();
+	if (G > 0 && Avz > 0)
+	  {
+	    const double a= 1 + 3*EIy/(G*Avz*L*L);
+	    EIyoverL3/= a;
+	  }        
+        q.My1()= EIyoverL3*v(3)*L;
       }
     if(releasey == 3)
       {
         q.My1()= 0.0;
         q.My2()= 0.0;
-     }
+      }
     
     q.N()+= q0[0];
     q.Mz1()+= q0[1];

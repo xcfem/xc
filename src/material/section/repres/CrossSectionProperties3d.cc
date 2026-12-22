@@ -92,7 +92,7 @@ XC::CrossSectionProperties3d::CrossSectionProperties3d(double EA_in, double EIz_
 
 //! @brief Constructor.
 XC::CrossSectionProperties3d::CrossSectionProperties3d(const SectionForceDeformation &section, const double &e, const double &iw, const double &g)
-  : CrossSectionProperties2d(section, e, iw, g), iy(0.0), iyz(0.0), j(0.0)
+  : CrossSectionProperties2d(section, e, iw, g), iy(0.0), iyz(0.0), j(0.0), alpha_z(0)
   {
     const Matrix &sectTangent= section.getInitialTangent();
     const ResponseId &sectCode= section.getResponseType();
@@ -149,6 +149,12 @@ double XC::CrossSectionProperties3d::getI2(void) const
 //! @brief Returns the section gyration radius around the z axis.
 double XC::CrossSectionProperties3d::getRadiusOfGyrationZ(void) const
   { return sqrt(this->Iz()/this->A()); }
+
+//! @brief Return the ratio of bending to shear flexibility, phi = 12EIy/(G Avz L^2).  Zero when the
+//! section has no shear flexibility, which makes every formula where this function is used collapse
+//! to its Euler-Bernoulli form.
+double XC::CrossSectionProperties3d::elasticBeamShearFactorZ(const double &L) const
+  { return elastic_beam_shear_factor(this->E(), this->Iy(), this->G(), this->getAvz(), L); }
 
 //! @brief Returns the section gyration radius around the y axis.
 double XC::CrossSectionProperties3d::getRadiusOfGyrationY(void) const

@@ -144,7 +144,7 @@ void XC::Beam3dUniformLoad::addReactionsInBasicSystem(const std::vector<double> 
 //! @param loadFactor Load factor.
 //! @param q0 Consistent load vector.
 //! @param release Moment release: 0=none, 1=I, 2=J, 3=I,J
-void XC::Beam3dUniformLoad::addFixedEndForcesInBasicSystem(const std::vector<double> &Li,const double &loadFactor,FVector &q0, int releasey, int releasez) const
+void XC::Beam3dUniformLoad::addFixedEndForcesInBasicSystem(const std::vector<double> &Li,const double &loadFactor,FVector &q0, int releasey, int releasez, const double &shearFactorY, const double &shearFactorZ) const
   {
     
     const double wy = Wy()*loadFactor;  // Transverse
@@ -160,34 +160,22 @@ void XC::Beam3dUniformLoad::addFixedEndForcesInBasicSystem(const std::vector<dou
     const double P = wx*L; //Axil.
 
     // Fixed end forces in basic system
-    q0[0]+= -0.5*P; //Axil at the back end.
-    if(releasez == 0)
-      {
-	q0[1]+= -Mz;  
-	q0[2]+= Mz;
-      }
-    if(releasez == 1)
-      {
-        q0[2]+= wy*L*L/8;
-      }
-    if(releasez == 2)
-      {
-        q0[1]-= wy*L*L/8;
-      }
-    
-    if(releasey == 0)
-      {
-	q0[3]+= My;
-	q0[4]+= -My;
-      }
-    if(releasey == 1)
-      {
-        q0[4]-= wz*L*L/8;
-      }
-    if(releasey == 2)
-      {
-        q0[3]+= wz*L*L/8;
-      }
+    q0[0]+= -0.5*P; //Axial load at the back end.
+    double MI= -Mz;
+    double MJ= Mz;
+    // mEBz[0]+= MI;  // for the DDM sensitivity of q0
+    // mEBz[1]+= MJ;
+    elastic_beam_end_moments(MI, MJ, shearFactorY, releasez);
+    q0[1] += MI;
+    q0[2] += MJ;
+
+    MI = My;
+    MJ = -My;
+    // mEBy[0] += MI;  // for the DDM sensitivity of q0
+    // mEBy[1] += MJ;
+    elastic_beam_end_moments(MI, MJ, shearFactorZ, releasey);
+    q0[3] += MI;
+    q0[4] += MJ;    
   }
 
 //! @brief Adds elastic strains to the v0 vector.
