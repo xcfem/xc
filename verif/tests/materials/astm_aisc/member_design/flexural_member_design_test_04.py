@@ -43,6 +43,7 @@ steel.gammaM= 1.00
 ## Profile geometry
 shape= ASTM_materials.CShape(steel,'C15X33.9')
 xcSection= shape.defElasticShearSection2d(preprocessor)
+xcSection.sectionProperties.setAlpha(-1.0) # Euler-Bernouilli behaviour.
 
 # Model geometry
 
@@ -90,7 +91,7 @@ LL= -0.69e3*kip2kN/units_utils.footToMeter
 liveLoad= xc.Vector([0.0, LL])
 cLC= loadCaseManager.setCurrentLoadCase('liveLoad')
 for e in xcTotalSet.elements:
-  e.vector2dUniformLoadGlobal(liveLoad)
+    e.vector2dUniformLoadGlobal(liveLoad)
 
 ## Load combinations
 combContainer= combs.CombContainer()

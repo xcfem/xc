@@ -44,7 +44,7 @@ steel.gammaM= 1.00
 ## Profile geometry
 shape= ASTM_materials.WShape(steel,'W18X50')
 xcSection= shape.defElasticShearSection2d(preprocessor)
-
+xcSection.sectionProperties.setAlpha(-1.0) # Euler-Bernouilli behaviour.
 # Model geometry
 
 ## Points.
