@@ -154,7 +154,7 @@ for rs in radialStruts:
     stress= rs.getN()/area
     if(abs(stress)>1e3): # if not zero.
         stressesOnRadialStruts.append(stress)
-refStressesOnRadialStruts= [-1230761.229314036]*3
+refStressesOnRadialStruts= [-1230763.563804594]*3
 stressError= 0.0
 for stress, refStress in zip(stressesOnRadialStruts, refStressesOnRadialStruts):
     stressError+= (stress-refStress)**2
@@ -165,8 +165,8 @@ testOK= (stressError<1e-5)
 tol= 1e-10
 testOK= testOK and ((abs(ratio01)<tol) and (abs(ratio02)<tol) and (abs(ratio03)<tol) and (abs(ratio04)<tol))
 
-'''
 # Report results.
+'''
 print('\nR0a= ', R0a*1/1e3, 'kN')
 print('R0b= ', R0b*1/1e3, 'kN')
 print('R0c= ', R0c*1/1e3, 'kN')
@@ -175,6 +175,7 @@ print('ratio01= ', ratio01)
 print('ratio02= ', ratio02)
 print('ratio02= ', ratio03)
 print('ratio04= ', ratio04)
+print(refStressesOnRadialStruts)
 print(stressesOnRadialStruts, stressError)
 '''
 

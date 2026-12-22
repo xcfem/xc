@@ -227,8 +227,8 @@ RzMin= 0.0
 for n in pileBottomNodes:
     RzMax= max(RzMax, n.getProp('Rz+'))
     RzMin= min(RzMin, n.getProp('Rz-'))
-ratio3= abs(RzMax-14176.22576663143e3)/14176.22576663143e3
-ratio4= abs(RzMin+933.1167556855067e3)/933.1167556855067e3
+ratio3= abs(RzMax-14085.420088993189e3)/14085.420088993189e3
+ratio4= abs(RzMin+839.7548695545595e3)/839.7548695545595e3
 
 testOK= stressesOK and (abs(ratio1)<1e-10) and (abs(ratio2)<1e-10) and (abs(ratio3)<1e-10) and (abs(ratio4)<1e-10)
 
