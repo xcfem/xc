@@ -32,29 +32,29 @@ from model.mesh import finit_el_model as fem
 
 #DATA
 #Geometry
-span=24      #span of the beam [m]
-hBeam=1.305406 #height of the cross-section [m]. Parallel to local z-axis 
-wBeam= 0.3450267 #width of the cross-section [m]. Parallel to local y-axis
-Abeam=hBeam*wBeam   #cross-section area of the beam[m2]
-Iybeam=1/12.*hBeam*wBeam**3 #moment of inertia of the beam cross-section [m4]
-Izbeam=1/12.*wBeam*hBeam**3 #moment of inertia of the beam cross-section [m4]
-deltaTendon=0.26
-nDivLines=8      #number of elements in each line
+span=24 # span of the beam [m]
+hBeam=1.305406 # height of the cross-section [m]. Parallel to local z-axis 
+wBeam= 0.3450267 # width of the cross-section [m]. Parallel to local y-axis
+Abeam=hBeam*wBeam # cross-section area of the beam[m2]
+Iybeam=1/12.*hBeam*wBeam**3 # moment of inertia of the beam cross-section [m4]
+Izbeam=1/12.*wBeam*hBeam**3 # moment of inertia of the beam cross-section [m4]
+deltaTendon= 0.26
+nDivLines= 8 # number of elements in each line
 
 #Material properties
-Ec=28e6      #modulus of elasticity of concrete [kPa]
-Ep=Ec*1e-3   #modulus of elasticity of prestressing steel (allow big deflection)
-nuc=0.2      #coefficient of Poisson of concrete
-densc= 2.5   #specific mass of concrete (t/m3)
+Ec=28e6 # modulus of elasticity of concrete [kPa]
+Ep=Ec*1e-3 # modulus of elasticity of prestressing steel (allow big deflection)
+nuc=0.2 # coefficient of Poisson of concrete
+densc= 2.5 # specific mass of concrete (t/m3)
 
 fy= 1171e3 # Yield stress of the steel expressed in kPa.
-Aps=1  #area of tendon cross-section [m2]
+Aps=1 # area of tendon cross-section [m2]
 #Prestress
-fpi=6800/Aps       #initial stress in the tendon [kPa]
-fps=4500/Aps       #stress in the tendon in service [kPa]
+fpi=6800/Aps # initial stress in the tendon [kPa]
+fps=4500/Aps # stress in the tendon in service [kPa]
 #Loads
-Wsw=Abeam*densc*10   #self-weight uniform load on beam [kN/m]
-q_service=30         #service load [kN/m]
+Wsw=Abeam*densc*10 # self-weight uniform load on beam [kN/m]
+q_service=30 # service load [kN/m]
 #END DATA
 
 #DIRECT CALCULATION
@@ -102,17 +102,19 @@ tendonLines.append(lines.newLine(tendonPoints[1].tag,beamPoints[3].tag))
 #BEAM
 #Geometric section
 from materials.sections import section_properties as sectpr
-geomSectBeam=sectpr.RectangularSection(name='geomSectBeam',b=wBeam,h=hBeam)
+geomSectBeam= sectpr.RectangularSection(name='geomSectBeam', b=wBeam, h=hBeam)
 
 # Material definition
 concrete=tm.MaterialData(name='concrete',E=Ec,nu=nuc,rho=densc)
-beamMat=tm.BeamMaterialData(name= 'beamMat', section=geomSectBeam, material=concrete)
-beamMat.defElasticShearSection3d(prep)
+beamMat= tm.BeamMaterialData(name= 'beamMat', section=geomSectBeam, material=concrete)
+xcSect= beamMat.defElasticShearSection3d(prep)
+xcSect.sectionProperties.setAlphaY(-1.0) # Euler-Bernouilli behaviour.
+xcSect.sectionProperties.setAlphaZ(-1.0) # Euler-Bernouilli behaviour.
 
 #Meshing
 for l in beamSet.getLines:
     l.nDiv=nDivLines
-beam_mesh=fem.LinSetToMesh(linSet=beamSet,matSect=beamMat,elemSize=None,vDirLAxZ=xc.Vector([1,0,0]),elemType='ElasticBeam3d',dimElemSpace=3,coordTransfType='linear')
+beam_mesh= fem.LinSetToMesh(linSet=beamSet,matSect= beamMat,elemSize=None,vDirLAxZ=xc.Vector([1,0,0]),elemType='ElasticBeam3d',dimElemSpace=3,coordTransfType='linear')
 beam_mesh.generateMesh(prep)
 
 #Boundary conditions
@@ -179,7 +181,7 @@ uz_ph2=msNod.getDisp[2]
 for e in tendonSet.getElements:
     tendonMat= e.getMaterial()
     tendonMat.prestress= fps
-    e.update() #Update element state according with the new prestress
+    e.update() # Update element state according with the new prestress
 analOk= analysis.analyze(1)
 uz_ph3=msNod.getDisp[2]
 
