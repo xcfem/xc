@@ -41,6 +41,9 @@ n2= nodes.newNodeXYZ(L,0.0,0.0)
 # Geometric transformations
 lin= modelSpace.newLinearCrdTransf("lin",xc.Vector([0,0,1]))
 shape= HE400B.defElasticShearSection3d(preprocessor)
+print('There is an error here: alpha_z= ', shape.sectionProperties.getAlphaZ())
+shape.sectionProperties.setAlphaY(-1.0)
+shape.sectionProperties.setAlphaZ(-1.0)
 
 # Elements definition
 elements= preprocessor.getElementHandler
