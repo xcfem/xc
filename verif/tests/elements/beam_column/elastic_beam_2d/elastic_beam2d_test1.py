@@ -55,6 +55,7 @@ ln.nDiv= 2 # Number of elements along the line.
 
 ### Materials definition
 scc= typical_materials.defElasticShearSection2d(preprocessor, "scc",A,E,G,I,alpha= Ay/A)
+scc.sectionProperties.setAlpha(-1.0) # Set Euler-Bernouilli behaviour.
 modelSpace.setDefaultMaterial(scc)
 
 ### Geometric transformations
