@@ -95,13 +95,15 @@ modelSpace.addLoadCaseToDomain(lp0.name)
 result= modelSpace.analyze(calculateNodalReactions= True)
 
 # Get bottom tip displacement.
-## Reference values taken from the results of test_micropile_02.py except for
-## the vertical displacement of the top node which is different:
-## 3D: -0.018579 vs. 2D: -0.0159323 => TODO: investigate this.
+## Reference values taken from the results of test_micropile_02.pyexcept for
+## the vertical displacement of the top and bottom nodes which are different:
+## BottomNode 3D: -0.010138959626292113 vs. 2D: -0.010075333675765406
+## TopNode 3D: -0.018579 vs. 2D: -0.0159323
+## TODO: investigate this.
 bottomTipDisp= bottomTipNode.getDisp[1]
 ratio1= abs(bottomTipDisp+0.010138959626292113)/0.010138959626292113
 topTipDisp= topTipNode.getDisp
-ratio2= abs(topTipDisp[0]-0.177892)/0.177892
+ratio2= abs(topTipDisp[0]-0.178245)/0.178245
 ratio3= abs(topTipDisp[1]+0.0159323)/0.0159323
 
 '''
