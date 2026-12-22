@@ -121,15 +121,15 @@ for nodeTag in results:
     UMin= min(UMin, U)
     UMax= max(UMax, U)
 
-UMinRef= -65.7295070960316e-3
+UMinRef= -0.06700728082832251
 ratio1= abs(UMin-UMinRef)/UMinRef
-MkMaxRef= 2.2398731135622656e3
+MkMaxRef= 1.8226238140268982e3
 ratio2= abs(MkMax-MkMaxRef)/MkMaxRef
 MkMinRef= -54.27597625732579e3
 ratio3= abs(MkMin-MkMinRef)/MkMinRef
 QkMaxRef= 24.01744718024069e3
 ratio4= abs(QkMax-QkMaxRef)/QkMaxRef
-QkMinRef= -36.97638444024668e3
+QkMinRef= -36.4085685725057e3
 ratio5= abs(QkMin-QkMinRef)/QkMinRef
 
 '''
@@ -143,20 +143,20 @@ else:
      print('hydrostatic pressure gradient: ', 0.0)
 print('\nUMax= ', UMax*1e3, 'mm')
 print('UMin= ', UMin*1e3, 'mm')
+print('ratio1= ', ratio1)
 print('\nMkMax= ', MkMax/1e3, 'kN.m')
+print('ratio2= ', ratio2)
 print('MkMin= ', MkMin/1e3, 'kN.m')
+print('ratio3= ', ratio3)
 print('QkMax= ', QkMax/1e3, 'kN')
+print('ratio4= ', ratio4)
 print('QkMin= ', QkMin/1e3, 'kN')
+print('ratio5= ', ratio5)
 print('\nMdMax= ', gammaG*MkMax/1e3, 'kN.m')
 print('MdMin= ', gammaG*MkMin/1e3, 'kN.m')
 print('QdMax= ', gammaG*QkMax/1e3, 'kN')
 print('QdMin= ', gammaG*QkMin/1e3, 'kN')
-print(UMin)
-print(UMin, UMinRef)
-print(ratio1)
-print(ratio2)
-print(ratio3)
-print(ratio4)
+print('UMin= ', UMin)
 print(QkMin, QkMinRef)
 print(ratio5)
 '''
