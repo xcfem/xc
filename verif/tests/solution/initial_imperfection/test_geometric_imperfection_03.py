@@ -1,9 +1,6 @@
 # -*- coding: utf-8 -*-
 ''' Check internal forces on imperfect member.'''
 
-from __future__ import division
-from __future__ import print_function
-
 __author__= "Ana Ortega (AO_O) and Luis C. Pérez Tato (LCPT)"
 __copyright__= "Copyright 2022, AO_O and LCPT"
 __license__= "GPL"
@@ -48,7 +45,6 @@ l1.nDiv= 6
 
 ### Material.
 xcSection= shape.defElasticShearSection3d(preprocessor)
-print('There is an error here: alpha_z= ', xcSection.sectionProperties.getAlphaZ())
 xcSection.sectionProperties.setAlphaY(-1.0)
 xcSection.sectionProperties.setAlphaZ(-1.0)
 ### Mesh generation

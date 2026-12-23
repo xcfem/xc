@@ -27,8 +27,8 @@ F= 50e3 # Load magnitude (kN)
 S275JR= EC3_materials.S275JR
 gammaM0= 1.05
 S275JR.gammaM= gammaM0 
-#HE400B= structural_steel.SteelShape(S275JR,"HE_400_B",arcelor_metric_shapes.HE) 
-HE400B= arcelor_metric_shapes.HEShape(steel= S275JR, name= "HE_400_B") # Section geometry.
+#shape= structural_steel.SteelShape(S275JR,"HE_400_B",arcelor_metric_shapes.HE) 
+shape= arcelor_metric_shapes.HEShape(steel= S275JR, name= "HE_400_B") # Section geometry.
 
 # Problem type
 feProblem= xc.FEProblem()
@@ -40,18 +40,17 @@ n2= nodes.newNodeXYZ(L,0.0,0.0)
 
 # Geometric transformations
 lin= modelSpace.newLinearCrdTransf("lin",xc.Vector([0,0,1]))
-shape= HE400B.defElasticShearSection3d(preprocessor)
-print('There is an error here: alpha_z= ', shape.sectionProperties.getAlphaZ())
-shape.sectionProperties.setAlphaY(-1.0)
-shape.sectionProperties.setAlphaZ(-1.0)
+xcSection= shape.defElasticShearSection3d(preprocessor)
+xcSection.sectionProperties.setAlphaY(-1.0) # Set Euler-Bernouilli behaviour.
+xcSection.sectionProperties.setAlphaZ(-1.0)
 
 # Elements definition
 elements= preprocessor.getElementHandler
 elements.defaultTransformation= lin.name
-elements.defaultMaterial= HE400B.name
+elements.defaultMaterial= shape.name
 elem= elements.newElement("ElasticBeam3d",xc.ID([n1.tag, n2.tag]))
-elem.rho= HE400B.get('P')
-vc.def_steel_shape_elastic_range_element_parameters(elem,HE400B)
+elem.rho= shape.get('P')
+vc.def_steel_shape_elastic_range_element_parameters(elem,shape)
 vc.def_vars_control_tens_elastic_range_3d([elem])
 
 recorder= feProblem.getDomain.newRecorder("element_prop_recorder",None)
@@ -80,7 +79,7 @@ M= elem.getMy1
 V= elem.getVz()
 FC= elem.getProp("FCTN")
 
-EI=  HE400B.EIy()
+EI=  shape.EIy()
 deltateor= F*L**3/3/EI
 ratio1= (abs(delta+deltateor)/deltateor)
 ratio2= ((M-F*L)/(F*L))

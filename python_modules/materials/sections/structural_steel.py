@@ -222,13 +222,28 @@ class SteelShape(sp.SectionProperties):
 
     def alphaY(self):
         '''return shear shape factor with respect to y-axis (weak axis)'''
-        return self.get('Avy')/self.A()
+        retval= None
+        if('Avy' in self.shape):
+           retval= self.get('Avy')/self.A()
+        elif('AreaQy' in self.shape):
+            retval= self.get('AreaQy')/self.A()
+        else:
+            className= type(self).__name__
+            methodName= sys._getframe(0).f_code.co_name
+            lmsg.warning(className+'.'+methodName+': shear shape factor with respect to y-axis for sections of class: '+ str(self.sectionClass) + ' not implemented.')
+        return retval           
     
     def alphaZ(self):
         '''return shear shape factor with respect to z-axis (strong axis)'''
-        retval= 1e-6
+        retval= None
         if('Avz' in self.shape):
             retval= self.get('Avz')/self.A()
+        elif('AreaQz' in self.shape):
+            retval= self.get('AreaQz')/self.A()
+        else:
+            className= type(self).__name__
+            methodName= sys._getframe(0).f_code.co_name
+            lmsg.warning(className+'.'+methodName+': shear shape factor with respect to z-axis for sections of class: '+ str(self.sectionClass) + ' not implemented.')
         return retval
 
 #Avz is not usually defined for steel sections
