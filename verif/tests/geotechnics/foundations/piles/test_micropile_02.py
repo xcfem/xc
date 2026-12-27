@@ -100,13 +100,13 @@ result= modelSpace.analyze(calculateNodalReactions= True)
 bottomTipDisp= bottomTipNode.getDisp[2]
 ratio1= abs(bottomTipDisp+0.010075333675765406)/0.010075333675765406
 topTipDisp= topTipNode.getDisp
-ratio2= (topTipDisp[0]-0.177892)**2+topTipDisp[1]**2+(topTipDisp[2]+0.018579)**2
+ratio2= (topTipDisp[0]-0.178245)**2+topTipDisp[1]**2+(topTipDisp[2]+0.018579)**2
 
 '''
-print(bottomTipDisp)
-print(ratio1)
-print(topTipDisp)
-print(ratio2)
+print('bottomTipDisp= ', bottomTipDisp)
+print('ratio1= ', ratio1)
+print('topTipDisp= ', topTipDisp)
+print('ratio2= ', ratio2)
 '''
 
 import os

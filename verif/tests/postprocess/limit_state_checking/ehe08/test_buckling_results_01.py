@@ -147,8 +147,8 @@ meanCFs= bucklingParametersLSD.check(setCalc= calcSet, crossSections= reinfConcr
 
 # Check results. The reference values doesn't come from a benchmark test,
 # they serve only to verify that the code run as intended.
-ratio1= abs(meanCFs[0]-0.4711610593066006)/0.4711610593066006
-ratio2= abs(meanCFs[1]-0.4691913767340548)/0.4691913767340548
+ratio1= abs(meanCFs[0]-0.47347503034767024)/0.47347503034767024
+ratio2= abs(meanCFs[1]-0.471101875645368)/0.471101875645368
 
 '''
 print(meanCFs[0], ratio1)

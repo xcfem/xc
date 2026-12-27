@@ -106,7 +106,7 @@ deltaY= globalCreepFactor*lowerChordCenterNode.getDisp[2]  # y displacement of n
 deltaYTeor= -span/480.0
 diff= (deltaYTeor-deltaY)
 ratio= abs(diff/deltaYTeor)
-ratioForTest= abs(deltaY+20.8929830547/1e3)/20.8929830547
+ratioForTest= abs(deltaY+20.89324541107992e-3)/20.89324541107992e-3
 
 '''
 print('deltaY= ', deltaY*1e3, ' mm')

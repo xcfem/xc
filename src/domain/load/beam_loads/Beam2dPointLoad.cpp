@@ -209,7 +209,7 @@ void XC::Beam2dPointLoad::addReactionsInBasicSystem(const std::vector<double> &L
 //! @param loadFactor Load factor.
 //! @param q0 Consistent load vector.
 //! @param release Moment release: 0=none, 1=I, 2=J, 3=I,J
-void XC::Beam2dPointLoad::addFixedEndForcesInBasicSystem(const std::vector<double> &Li,const double &loadFactor,FVector &q0, int releasey, int releasez) const
+void XC::Beam2dPointLoad::addFixedEndForcesInBasicSystem(const std::vector<double> &Li,const double &loadFactor,FVector &q0, int releasey, int releasez, const double &shearFactorY, const double &shearFactorZ) const
   {
     const double aOverL= X();
 
@@ -233,26 +233,14 @@ void XC::Beam2dPointLoad::addFixedEndForcesInBasicSystem(const std::vector<doubl
 
         // Fixed end forces in basic system
         q0[0]-= N*aOverL;
-        const double M1= -a * b2 * Py * L2;
-        const double M2= a2 * b * Py * L2;
-	if(releasez == 0)
-	  {
-  	   q0[1]+= M1;
-	   q0[2]+= M2;
-          }
-	else if(releasez == 1)
-	  { q0[2]+= 0.5*Py*a*b*L2*(a+L); }
-        else if(releasez == 2)
-	  { q0[1]-= 0.5*Py*a*b*L2*(b+L); }
-        else if(releasez == 3)
-	  {
-	   // Nothing to do
-          }
-	else
-	  std::cerr << getClassName() << "::" << __FUNCTION__
-		    << " z-axis release value (" << releasez
-		    << ") not valid. Must be between 0 and 3."
-		    << std::endl;
+        double M1= -a * b2 * Py * L2;
+        double M2= a2 * b * Py * L2;
+	// mEBz[0] += M1;  // for the DDM sensitivity of q0
+	// mEBz[1] += M2;
+	elastic_beam_end_moments(M1, M2, shearFactorY, releasez);
+	q0[1]+= M1;
+	q0[2]+= M2;
+	
 	if(releasey!=0)
 	  std::cerr << getClassName() << "::" << __FUNCTION__
 		    << " y-axis release value (" << releasey

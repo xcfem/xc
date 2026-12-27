@@ -84,9 +84,9 @@ for e in xcTotalSet.elements:
 
 sz= len(xcTotalSet.elements)
 avgLeff/=sz
-ratio1= abs(avgLeff-3.9407414627361965)/3.9407414627361965
+ratio1= abs(avgLeff-3.98476275150693)/3.98476275150693
 avgNbRd/=sz
-ratio2= abs(avgNbRd-2306.398883222727e3)/2306.398883222727e3
+ratio2= abs(avgNbRd-2298.544521074725e3)/2298.544521074725e3
 
 '''
 print('first euler buckling load factor: ', eulerBucklingLoadFactor1)

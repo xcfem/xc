@@ -229,7 +229,7 @@ void XC::Beam3dPointLoad::addReactionsInBasicSystem(const std::vector<double> &,
 //! @param loadFactor Load factor.
 //! @param q0 Consistent load vector.
 //! @param release Moment release: 0=none, 1=I, 2=J, 3=I,J
-void XC::Beam3dPointLoad::addFixedEndForcesInBasicSystem(const std::vector<double> &Li,const double &loadFactor,FVector &q0, int releasey, int releasez) const
+void XC::Beam3dPointLoad::addFixedEndForcesInBasicSystem(const std::vector<double> &Li,const double &loadFactor,FVector &q0, int releasey, int releasez, const double &shearFactorY, const double &shearFactorZ) const
   {
     const double aOverL= X();
 
@@ -254,46 +254,22 @@ void XC::Beam3dPointLoad::addFixedEndForcesInBasicSystem(const std::vector<doubl
 
         // Fixed end forces in basic system
         q0[0]+= -N*aOverL;
+
         double M1= -a * b2 * Py * L2;
         double M2= a2 * b * Py * L2;
-	if(releasez == 0)
-	  {
-  	    q0[1]+= M1;
-	    q0[2]+= M2;
-          }
-	else if(releasez == 1)
-	  { q0[2]+= 0.5*Py*a*b*L2*(a+L); }
-        else if(releasez == 2)
-	  { q0[1]-= 0.5*Py*a*b*L2*(b+L); }
-        else if(releasez == 3)
-	  {
-	   // Nothing to do
-          }
-	else
-	  std::cerr << getClassName() << "::" << __FUNCTION__
-		    << " z-axis release value (" << releasez
-		    << ") not valid. Must be between 0 and 3."
-		    << std::endl;	
-        M1= -a * b2 * Pz * L2;
-        M2= a2 * b * Pz * L2;
-	if(releasey == 0)
-	  {
-  	    q0[3]+= -M1;
-	    q0[4]+= -M2;
-          }
-	else if(releasey == 1)
-	  { q0[4]+= 0.5*Pz*a*b*L2*(a+L); }
-        else if(releasey == 2)
-	  { q0[3]-= 0.5*Pz*a*b*L2*(b+L); }
-        else if(releasey == 3)
-	  {
-	   // Nothing to do
-          }
-	else
-	  std::cerr << getClassName() << "::" << __FUNCTION__
-		    << " y-axis release value (" << releasey
-		    << ") not valid. Must be between 0 and 3."
-		    << std::endl;	
+	// mEBz[0] += M1;  // for the DDM sensitivity of q0
+	// mEBz[1] += M2;
+	elastic_beam_end_moments(M1, M2, shearFactorY, releasez);
+	q0[1] += M1;
+	q0[2] += M2;
+	// Bending about y (shear along z)
+	M1 = -a * b2 * Pz * L2;
+	M2 = a2 * b * Pz * L2;
+	// mEBy[0] -= M1;  // for the DDM sensitivity of q0 (q0 -= M below)
+	// mEBy[1] -= M2;
+	elastic_beam_end_moments(M1, M2, shearFactorZ, releasey);
+	q0[3]-= M1;
+	q0[4]-= M2;
       }
   }
 void XC::Beam3dPointLoad::addElasticDeformations(const double &L,const CrossSectionProperties3d &ctes_scc,const double &lpI,const double &lpJ,const double &loadFactor,FVector &v0)

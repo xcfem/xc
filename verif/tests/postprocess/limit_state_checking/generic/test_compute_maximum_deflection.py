@@ -177,9 +177,9 @@ for n in xcTotalSet.getNodes:
 
 xRef= 0.0
 ratio1= abs(x-xRef)
-dispMaxRef= 16.050261292368003e-3
+dispMaxRef= 16.212056063689204e-3
 ratio2= abs(dispMax-dispMaxRef)/dispMaxRef
-fMaxRef= 0.0010402195328601677
+fMaxRef= 0.0010507054731434568
 ratio3= abs(fmax-fMaxRef)/fMaxRef
 
 '''

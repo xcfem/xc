@@ -181,13 +181,11 @@ const XC::Matrix &XC::ElasticBeam2d::getTangentStiff(void) const
 
     const CrossSectionProperties2d &sprop= getSectionProperties();
     const double EA= sprop.EA(); // EA
-    const double EI2= 2.0*sprop.EI(); // 2EI
-    const double EI3= 3.0*sprop.EI(); // 3EI
+    const double EI= sprop.EI(); // EI
+    const double EI2= 2.0*EI; // 2EI
+    const double EI3= 3.0*EI; // 3EI
     const double EI4= 2.0*EI2; // 4EI
     const double EAoverL= EA/L;	// EA/L
-    const double EIoverL2= EI2/L; // 2EI/L
-    const double EIoverL4= EI4/L; // 4EI/L
-    const double EIoverL3= EI3/L;
 
     // determine q= kv + q0
     q(0)= EA*v(0);
@@ -195,21 +193,50 @@ const XC::Matrix &XC::ElasticBeam2d::getTangentStiff(void) const
     kb(0,0)= EAoverL;
     if(release==0)
       {
-	q(1)= EI4*v(1) + EI2*v(2);
-	q(2)= EI2*v(1) + EI4*v(2);
+	double EIoverL2= EI2/L; // 2EI/L
+	double EIoverL4= EI4/L; // 4EI/L
+	const double Av= sprop.getAvy();
+	const double G= sprop.G();
+	if(G > 0 && Av > 0.0)
+	  {
+	    const double a= 1 + 3*EI/(G*Av*L*L);
+	    const double b= 1 - 6*EI/(G*Av*L*L);
+	    const double B= 3*a/(4*a*a-b*b);
+	    const double C= 3*b/(4*a*a-b*b);
+	    EIoverL4*= B;
+	    EIoverL2*= C;
+	  }
+	q(1) = (EIoverL4*v(1) + EIoverL2*v(2))*L;
+	q(2) = (EIoverL2*v(1) + EIoverL4*v(2))*L;
 	kb(1,1)= kb(2,2)= EIoverL4;
 	kb(2,1)= kb(1,2)= EIoverL2;    
       }
     else if(release==1)
       { // release I
 	q(1)= 0.0;
-	q(2)= EI3*v(2);
+	double EIoverL3= EI3/L; // 3EI/L
+	const double Av= sprop.getAvy();
+	const double G= sprop.G();
+	if (G > 0 && Av > 0)
+	  {
+	    double a = 1 + 3*EI/(G*Av*L*L);
+	    EIoverL3 /= a;
+	  }
+	q(2) = EIoverL3*v(2)*L;
 	kb(2,2)= EIoverL3;
       }
     else if(release==2)
       { // release J
 	q(2)= 0.0;
-	q(1)= EI3*v(1);
+	double EIoverL3= EI3/L; // 3EI/L
+	const double Av= sprop.getAvy();
+	const double G= sprop.G();
+	if (G > 0 && Av > 0)
+	  {
+	    const double a = 1 + 3*EI/(G*Av*L*L);
+	    EIoverL3 /= a;
+	  }    
+	q(1) = EIoverL3*v(1)*L;
 	kb(1,1)= EIoverL3;
       }
     else if(release==3)
@@ -240,23 +267,52 @@ const XC::Matrix &XC::ElasticBeam2d::getInitialStiff(void) const
     const CrossSectionProperties2d &sprop= getSectionProperties();
     const double EoverL= sprop.E()/L;
     const double EAoverL= sprop.A()*EoverL; // EA/L
-    const double EIoverL2= 2.0*sprop.I()*EoverL; // 2EI/L
-    const double EIoverL4= 2.0*EIoverL2; // 4EI/L
+    const double EI= sprop.EI(); // EI
+    const double EI2= 2.0*EI; // 2EI
+    const double EI3= 3.0*EI; // 3EI
+    const double EI4= 2.0*EI2; // 4EI
 
     kb.Zero();
     kb(0,0)= EAoverL;
     if(release==0)
       {
+	double EIoverL2= EI2/L; // 2EI/L
+	double EIoverL4= EI4/L; // 4EI/L
+	const double Av= sprop.getAvy();
+	const double G= sprop.G();
+	if(G > 0 && Av > 0.0)
+	  {
+	    const double a= 1 + 3*EI/(G*Av*L*L);
+	    const double b= 1 - 6*EI/(G*Av*L*L);
+	    const double B= 3*a/(4*a*a-b*b);
+	    const double C= 3*b/(4*a*a-b*b);
+	    EIoverL4*= B;
+	    EIoverL2*= C;
+	  }
         kb(1,1)= kb(2,2)= EIoverL4;
         kb(2,1)= kb(1,2)= EIoverL2;
       }
     else if(release==1)
       { // release I
-        kb(2,2)= 3.0*sprop.I()*EoverL;
+        kb(2,2)= EI3/L;
+	const double Av= sprop.getAvy();
+	const double G= sprop.G();
+	if (G > 0 && Av > 0)
+	  {
+	    const double a= 1 + 3*EI/(G*Av*L*L);
+	    kb(2,2)/= a;
+	  }    
       }
     else if(release==2)
       { // release J
-        kb(1,1)= 3.0*sprop.I()*EoverL;
+        kb(1,1)= EI3/L;
+	const double Av= sprop.getAvy();
+	const double G= sprop.G();
+	if (G > 0 && Av > 0)
+	  {
+	    const double a= 1 + 3*EI/(G*Av*L*L);
+	    kb(1,1)/= a;
+	  }    
       }
     else if(release==3)
       {}
@@ -319,7 +375,9 @@ int XC::ElasticBeam2d::addLoad(ElementalLoad *theLoad, double loadFactor)
         if(const BeamMecLoad *beamMecLoad= dynamic_cast<const BeamMecLoad *>(theLoad))
           {
             beamMecLoad->addReactionsInBasicSystem({L},loadFactor,p0); // Accumulate reactions in basic system
-            beamMecLoad->addFixedEndForcesInBasicSystem({L},loadFactor,q0, 0, release); // Fixed end forces in basic system
+	    const CrossSectionProperties2d &sprop= getSectionProperties();
+	    const double shearFactorY= sprop.elasticBeamShearFactorY(L);
+            beamMecLoad->addFixedEndForcesInBasicSystem({L},loadFactor,q0, 0, release, shearFactorY, 0.0); // Fixed end forces in basic system
           }
         else if(const BeamStrainLoad *strainLoad= dynamic_cast<BeamStrainLoad *>(theLoad)) //Prescribed strains.
           {
@@ -387,20 +445,53 @@ const XC::Vector &XC::ElasticBeam2d::getResistingForce(void) const
     q(0)= EA*v(0);
     if(release==0)
       {
-	const double EI2= 2.0*sprop.EI(); // 2EI
-	const double EI4= 2.0*EI2; // 4EI
-        q(1)= EI4*v(1) + EI2*v(2);
-        q(2)= EI2*v(1) + EI4*v(2);
+	const double L = theCoordTransf->getInitialLength();
+	const double EI= sprop.EI(); // EI
+    	double EIoverL2= 2.0*EI/L; // 2EI/L
+	double EIoverL4= 2.0*EIoverL2; // 4EI/L
+	const double Av= sprop.getAvy();
+	const double G= sprop.G();
+	if(G > 0 && Av > 0.0)
+	  {
+	    const double a= 1 + 3*EI/(G*Av*L*L);
+	    const double b= 1 - 6*EI/(G*Av*L*L);
+	    const double B= 3*a/(4*a*a-b*b);
+	    const double C= 3*b/(4*a*a-b*b);
+	    EIoverL4*= B;
+	    EIoverL2*= C;
+	  }
+	q(1) = (EIoverL4*v(1) + EIoverL2*v(2))*L;
+	q(2) = (EIoverL2*v(1) + EIoverL4*v(2))*L;
       }
     else if(release==1)
       {
         q(1)= 0.0;
-        q(2)= 3.0*sprop.EI()*v(2);
+	const double L = theCoordTransf->getInitialLength();
+	const double EI= sprop.EI(); // EI
+        double EIoverL3= 3.0*EI/L; // 3EI/L
+	const double Av= sprop.getAvy();
+	const double G= sprop.G();
+	if (G > 0 && Av > 0)
+	  {
+	    const double a= 1 + 3*EI/(G*Av*L*L);
+	    EIoverL3/= a;
+	  }    
+        q(2) = EIoverL3*v(2)*L;
       }
     else if(release==2)
       {
-        q(1)= 3.0*sprop.EI()*v(1);
         q(2)= 0.0;
+	const double L = theCoordTransf->getInitialLength();
+	const double EI= sprop.EI(); // EI
+        double EIoverL3= 3.0*EI/L; // 3EI/L
+	const double Av= sprop.getAvy();
+	const double G= sprop.G();
+	if (G > 0 && Av > 0)
+	  {
+	    const double a= 1 + 3*EI/(G*Av*L*L);
+	    EIoverL3/= a;
+	  }    
+        q(1)= EIoverL3*v(1)*L;
       }
     else if(release==3)
       {

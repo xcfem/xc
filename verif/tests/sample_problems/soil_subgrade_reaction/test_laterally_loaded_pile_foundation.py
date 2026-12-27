@@ -176,18 +176,18 @@ for key in reactions:
     for (t, R) in nodeReactions:
         fXExtrema.update(R[0], t, key)
         
-uXMinRef= -0.003691188170343326
+uXMinRef= -0.0036111982068934783
 tUXMinRef= 20.05
-uXMaxRef= .4021357657657003
+uXMaxRef= .40653429897790204
 tUXMaxRef= 20.05
 ratio1= abs(uXExtrema.min-uXMinRef)/uXMinRef # Minimum displacement.
 ratio2= abs(uXExtrema.t_min-tUXMinRef)/tUXMinRef
 ratio3= abs(uXExtrema.max-uXMaxRef)/uXMaxRef
 ratio4= abs(uXExtrema.t_max-tUXMaxRef)/tUXMaxRef
 
-fXMinRef= -575.5408951459239e3
+fXMinRef= -574.5665017431154e3
 tFXMinRef= 20.05
-fXMaxRef= 365.69257815526436e3
+fXMaxRef= 357.20860220432286e3
 tFXMaxRef= 20.05
 ratio5= abs(fXExtrema.min-fXMinRef)/fXMinRef
 ratio6= abs(fXExtrema.t_min-tFXMinRef)/tFXMinRef

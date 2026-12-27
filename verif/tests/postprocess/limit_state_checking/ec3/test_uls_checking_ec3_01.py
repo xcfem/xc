@@ -163,8 +163,8 @@ controller= limitState.getController(biaxialBending= True)
 average= limitState.check(setCalc=ec3CalcSet, appendToResFile=False, listFile=False, calcMeanCF=True, controller= controller)
 
 # Check results.
-ratio= ((average[0]-1.0011156454277137)/1.0011156454277137)**2
-ratio+= ((average[1]-1.0011156454277137)/1.0011156454277137)**2
+ratio= ((average[0]-1.0011733194684802)/1.0011733194684802)**2
+ratio+= ((average[1]-1.0011733194684802)/1.0011733194684802)**2
 ratio= math.sqrt(ratio)
 
 '''

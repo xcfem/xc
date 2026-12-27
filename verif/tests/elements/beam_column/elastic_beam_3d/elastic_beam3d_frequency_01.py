@@ -33,6 +33,8 @@ ln.nDiv= 4
 steelType= EC3_materials.S235JR # steel type
 shape= EC3_materials.IPEShape(steel= steelType, name= 'IPE_200')
 scc= shape.defElasticShearSection3d(preprocessor)
+scc.sectionProperties.setAlphaY(-1.0)
+scc.sectionProperties.setAlphaZ(-1.0)
 linearRho= shape.getRho()
 E= shape.steelType.E
 I= shape.Iy() # weak axis.

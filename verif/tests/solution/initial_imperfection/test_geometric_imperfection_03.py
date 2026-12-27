@@ -1,9 +1,6 @@
 # -*- coding: utf-8 -*-
 ''' Check internal forces on imperfect member.'''
 
-from __future__ import division
-from __future__ import print_function
-
 __author__= "Ana Ortega (AO_O) and Luis C. Pérez Tato (LCPT)"
 __copyright__= "Copyright 2022, AO_O and LCPT"
 __license__= "GPL"
@@ -48,6 +45,8 @@ l1.nDiv= 6
 
 ### Material.
 xcSection= shape.defElasticShearSection3d(preprocessor)
+xcSection.sectionProperties.setAlphaY(-1.0)
+xcSection.sectionProperties.setAlphaZ(-1.0)
 ### Mesh generation
 
 ### Geometric transformations
@@ -113,10 +112,12 @@ for n in xcTotalSet.nodes:
 leverArm= e0+mxDisp
 
 # Check results
-err= abs(mMax-leverArm*P)
+mMaxRef= leverArm*P
+err= abs(mMax-mMaxRef)
 
 '''
-print('mMax= ', mMax/1e3, 'kN m')        
+print('mMax= ', mMax/1e3, 'kN m')
+print('mMaxRef= ',  mMaxRef/1e3, 'kN m')
 print('mxDisp= ', mxDisp*1e3, 'mm')
 print('err= ', err)
 '''

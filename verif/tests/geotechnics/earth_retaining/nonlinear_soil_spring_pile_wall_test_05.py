@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 ''' Nonlinear soil spring model inspired in the example in the Example 7 of 
 the document "Proceedings of the International Workshop on the EVALUATION OF 
-EUROCODE 7"  Trinity Colllege Dublin, ISSMGE – ERTC 10 and Geotechnet.
+EUROCODE 7" Trinity Colllege Dublin, ISSMGE – ERTC 10 and Geotechnet.
 
 The numerical data are taken from the figure 15 in the page 15 of the PDF.
 
@@ -115,7 +115,8 @@ diaphragmEI= 100000e3 # N.m2/m
 diaphragmE= 200e9
 diaphragmI= diaphragmEI/diaphragmE
 diaphragmArea= 0.1
-diaphragmSectionGeometry= section_properties.GenericSection2D(name= 'diaphragm_section_geometry', area= diaphragmArea, I= diaphragmI, W=1.0, alph= 5/6.0)
+alph= -1.0 # Use Euler-Bernouilly behavior.
+diaphragmSectionGeometry= section_properties.GenericSection2D(name= 'diaphragm_section_geometry', area= diaphragmArea, I= diaphragmI, W=1.0, alph= alph)
 diaphragmMaterial= typical_materials.BasicElasticMaterial(E= diaphragmE, nu= 0.3)
 diaphragmSectionMaterial= typical_materials.BeamMaterialData(name= 'diaphragm_section', section= diaphragmSectionGeometry, material= diaphragmMaterial)
 

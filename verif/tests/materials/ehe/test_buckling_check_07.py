@@ -128,24 +128,27 @@ for e in xcTotalSet.elements:
 
 sz= len(xcTotalSet.elements)
 avgLeff/=sz
-ratio1= abs(avgLeff-22.111953551507593)/22.111953551507593
+ratio1= abs(avgLeff-22.17556547662983)/22.17556547662983
 avgMechLambda/=sz
-ratio2= abs(avgMechLambda-70.75825136482429)/70.75825136482429
+ratio2= abs(avgMechLambda-70.96180952521546)/70.96180952521546
 avgEf/=sz
-ratio3= abs(avgEf-0.2318153467323909)/0.2318153467323909
+ratio3= abs(avgEf-0.2329709947084799)/0.2329709947084799
 avgStrongAxisBucklingPercent/= sz
 ratio4= abs(avgStrongAxisBucklingPercent)
 
 '''
 print('first euler buckling load factor: ', eulerBucklingLoadFactor1)
 print('second euler buckling load factor: ', eulerBucklingLoadFactor2)
+print('average effective length (first buckling mode): ', avgLeff, 'm, ratio1= ', ratio1)
+print('average mechanical slenderness (first buckling mode): ', avgMechLambda, ' ratio2= ', ratio2)
+print('average fictitious eccentricity (first buckling mode): ', avgEf, 'm', ratio3)
 print('average strong axis buckling percentage (first buckling mode): ', avgStrongAxisBucklingPercent, ' ratio4= ', ratio4)
 '''
 
 import os
 from misc_utils import log_messages as lmsg
 fname= os.path.basename(__file__)
-if((ratio1<1e-3) and (ratio2<1e-3) and (ratio3<1e-3)):
+if((ratio1<1e-6) and (ratio2<1e-6) and (ratio3<1e-6)):
     print('test '+fname+': ok.')
 else:
     lmsg.error(fname+' ERROR.')
