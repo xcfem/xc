@@ -27,7 +27,7 @@
 #include "domain/mesh/element/plane/QuadBase9N.h"
 #include "domain/mesh/element/utils/physical_properties/SectionFDPhysicalProperties.h"
 #include "domain/mesh/element/utils/coordTransformation/ShellLinearCrdTransf3d.h"
-#include "domain/mesh/element/utils/fvectors/FVectorShell.h"
+#include "domain/mesh/element/utils/fvectors/FVectorShell9N.h"
 
 namespace XC {
 
@@ -43,7 +43,7 @@ class ShellMITC9: public QuadBase9N<SectionFDPhysicalProperties>
     
     double xl[2][9]; //!< local nodal coordinates, two coordinates for each of nine nodes
 
-    FVectorShell p0; //!< Reactions in the basic system due to element loads
+    FVectorShell9N p0; //!< Reactions in the basic system due to element loads
 
     //static data
     static Matrix stiff;

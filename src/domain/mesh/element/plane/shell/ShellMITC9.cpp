@@ -386,7 +386,7 @@ int XC::ShellMITC9::addInertiaLoadToUnbalance(const Vector &accel)
 //! @brief get residual
 const XC::Vector &XC::ShellMITC9::getResistingForce(void) const
   {
-    int tang_flag= 0; //don't get the tangent
+    const int tang_flag= 0; //don't get the tangent
     formResidAndTangent( tang_flag );
 
     if(!load.isEmpty())
