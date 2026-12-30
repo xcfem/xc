@@ -48,6 +48,11 @@ class NodePtrs;
 //! @brief Base class for 3D coordinate transformations.
 class ShellCrdTransf3dBase: public CommandEntity, public MovableObject
   {
+  private:
+    Vector local_to_global_4n(const Vector &) const;
+    Matrix local_to_global_4n(const Matrix &) const;    
+    Vector local_to_global_9n(const Vector &) const;
+    Matrix local_to_global_9n(const Matrix &) const;    
   protected:
     const NodePtrs *theNodes;
     Vector vpos_centroide; //!< Element centroid position.
@@ -59,8 +64,6 @@ class ShellCrdTransf3dBase: public CommandEntity, public MovableObject
     int sendData(Communicator &);
     int recvData(const Communicator &);
 
-    Vector local_to_global(const Vector &) const;
-    Matrix local_to_global(const Matrix &) const;
     const Vector &local_to_global_resisting_force(const Vector &pl) const;
     const Matrix &local_to_global_stiff_matrix(const Matrix &kl) const;
 

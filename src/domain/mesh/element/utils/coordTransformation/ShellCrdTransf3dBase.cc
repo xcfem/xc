@@ -211,8 +211,8 @@ XC::Matrix XC::ShellCrdTransf3dBase::getTrfMatrix(void) const
     return R;
   }
 
-//! @brief Returns the vector in global coordinates.
-XC::Vector XC::ShellCrdTransf3dBase::local_to_global(const Vector &pl) const
+//! @brief Returns the vector in global coordinates (four node version).
+XC::Vector XC::ShellCrdTransf3dBase::local_to_global_4n(const Vector &pl) const
   {
     Vector retval(24);
     const Matrix &R= getTrfMatrix();
@@ -255,8 +255,97 @@ XC::Vector XC::ShellCrdTransf3dBase::local_to_global(const Vector &pl) const
     return retval;
   }
 
-//! @brief Returns the matrix in global coordinates.
-XC::Matrix XC::ShellCrdTransf3dBase::local_to_global(const Matrix &kl) const
+//! @brief Returns the vector in global coordinates (nine node version).
+XC::Vector XC::ShellCrdTransf3dBase::local_to_global_9n(const Vector &pl) const
+  {
+    Vector retval(54);
+    const Matrix &R= getTrfMatrix();
+    //Node 1.
+    retval(0)= R(0,0)*pl[0] + R(1,0)*pl[1] + R(2,0)*pl[2];
+    retval(1)= R(0,1)*pl[0] + R(1,1)*pl[1] + R(2,1)*pl[2];
+    retval(2)= R(0,2)*pl[0] + R(1,2)*pl[1] + R(2,2)*pl[2];
+
+    retval(3)= R(0,0)*pl[3] + R(1,0)*pl[4] + R(2,0)*pl[5];
+    retval(4)= R(0,1)*pl[3] + R(1,1)*pl[4] + R(2,1)*pl[5];
+    retval(5)= R(0,2)*pl[3] + R(1,2)*pl[4] + R(2,2)*pl[5];
+
+    //Node 2.
+    retval(6)= R(0,0)*pl[6] + R(1,0)*pl[7] + R(2,0)*pl[8];
+    retval(7)= R(0,1)*pl[6] + R(1,1)*pl[7] + R(2,1)*pl[8];
+    retval(8)= R(0,2)*pl[6] + R(1,2)*pl[7] + R(2,2)*pl[8];
+
+    retval(9)= R(0,0)*pl[9] + R(1,0)*pl[10] + R(2,0)*pl[11];
+    retval(10)= R(0,1)*pl[9] + R(1,1)*pl[10] + R(2,1)*pl[11];
+    retval(11)= R(0,2)*pl[9] + R(1,2)*pl[10] + R(2,2)*pl[11];
+
+    //Node 3.
+    retval(12)= R(0,0)*pl[12] + R(1,0)*pl[13] + R(2,0)*pl[14];
+    retval(13)= R(0,1)*pl[12] + R(1,1)*pl[13] + R(2,1)*pl[14];
+    retval(14)= R(0,2)*pl[12] + R(1,2)*pl[13] + R(2,2)*pl[14];
+
+    retval(15)= R(0,0)*pl[15] + R(1,0)*pl[16] + R(2,0)*pl[17];
+    retval(16)= R(0,1)*pl[15] + R(1,1)*pl[16] + R(2,1)*pl[17];
+    retval(17)= R(0,2)*pl[15] + R(1,2)*pl[16] + R(2,2)*pl[17];
+
+    //Node 4.
+    retval(18)= R(0,0)*pl[18] + R(1,0)*pl[19] + R(2,0)*pl[20];
+    retval(19)= R(0,1)*pl[18] + R(1,1)*pl[19] + R(2,1)*pl[20];
+    retval(20)= R(0,2)*pl[18] + R(1,2)*pl[19] + R(2,2)*pl[20];
+
+    retval(21)= R(0,0)*pl[21] + R(1,0)*pl[22] + R(2,0)*pl[23];
+    retval(22)= R(0,1)*pl[21] + R(1,1)*pl[22] + R(2,1)*pl[23];
+    retval(23)= R(0,2)*pl[21] + R(1,2)*pl[22] + R(2,2)*pl[23];
+    
+    //Node 5.
+    retval(24)= R(0,0)*pl[24] + R(1,0)*pl[25] + R(2,0)*pl[26];
+    retval(25)= R(0,1)*pl[24] + R(1,1)*pl[25] + R(2,1)*pl[26];
+    retval(26)= R(0,2)*pl[24] + R(1,2)*pl[25] + R(2,2)*pl[26];
+
+    retval(27)= R(0,0)*pl[27] + R(1,0)*pl[28] + R(2,0)*pl[29];
+    retval(28)= R(0,1)*pl[27] + R(1,1)*pl[28] + R(2,1)*pl[29];
+    retval(29)= R(0,2)*pl[27] + R(1,2)*pl[28] + R(2,2)*pl[29];
+    
+    //Node 6.
+    retval(30)= R(0,0)*pl[30] + R(1,0)*pl[31] + R(2,0)*pl[32];
+    retval(31)= R(0,1)*pl[30] + R(1,1)*pl[31] + R(2,1)*pl[32];
+    retval(32)= R(0,2)*pl[30] + R(1,2)*pl[31] + R(2,2)*pl[32];
+
+    retval(33)= R(0,0)*pl[33] + R(1,0)*pl[34] + R(2,0)*pl[35];
+    retval(34)= R(0,1)*pl[33] + R(1,1)*pl[34] + R(2,1)*pl[35];
+    retval(35)= R(0,2)*pl[33] + R(1,2)*pl[34] + R(2,2)*pl[35];
+    
+    //Node 7.
+    retval(36)= R(0,0)*pl[36] + R(1,0)*pl[37] + R(2,0)*pl[38];
+    retval(37)= R(0,1)*pl[36] + R(1,1)*pl[37] + R(2,1)*pl[38];
+    retval(38)= R(0,2)*pl[36] + R(1,2)*pl[37] + R(2,2)*pl[38];
+
+    retval(39)= R(0,0)*pl[39] + R(1,0)*pl[40] + R(2,0)*pl[41];
+    retval(40)= R(0,1)*pl[39] + R(1,1)*pl[40] + R(2,1)*pl[41];
+    retval(41)= R(0,2)*pl[39] + R(1,2)*pl[40] + R(2,2)*pl[41];
+    
+    //Node 8.
+    retval(42)= R(0,0)*pl[42] + R(1,0)*pl[43] + R(2,0)*pl[44];
+    retval(43)= R(0,1)*pl[42] + R(1,1)*pl[43] + R(2,1)*pl[44];
+    retval(44)= R(0,2)*pl[42] + R(1,2)*pl[43] + R(2,2)*pl[44];
+
+    retval(45)= R(0,0)*pl[45] + R(1,0)*pl[46] + R(2,0)*pl[47];
+    retval(46)= R(0,1)*pl[45] + R(1,1)*pl[46] + R(2,1)*pl[47];
+    retval(47)= R(0,2)*pl[45] + R(1,2)*pl[46] + R(2,2)*pl[47];
+    
+    //Node 9.
+    retval(48)= R(0,0)*pl[48] + R(1,0)*pl[49] + R(2,0)*pl[50];
+    retval(49)= R(0,1)*pl[48] + R(1,1)*pl[49] + R(2,1)*pl[50];
+    retval(50)= R(0,2)*pl[48] + R(1,2)*pl[49] + R(2,2)*pl[50];
+
+    retval(51)= R(0,0)*pl[51] + R(1,0)*pl[52] + R(2,0)*pl[53];
+    retval(52)= R(0,1)*pl[51] + R(1,1)*pl[52] + R(2,1)*pl[53];
+    retval(53)= R(0,2)*pl[51] + R(1,2)*pl[52] + R(2,2)*pl[53];
+
+    return retval;
+  }
+
+//! @brief Returns the matrix in global coordinates (four node version).
+XC::Matrix XC::ShellCrdTransf3dBase::local_to_global_4n(const Matrix &kl) const
   {
     static Matrix tmp(24,24);
     const Matrix &R= getTrfMatrix();
@@ -337,22 +426,96 @@ XC::Matrix XC::ShellCrdTransf3dBase::local_to_global(const Matrix &kl) const
     return retval;
   }
 
+
+//! @brief Returns the matrix in global coordinates (nine node version).
+XC::Matrix XC::ShellCrdTransf3dBase::local_to_global_9n(const Matrix &kl) const
+  {
+    static Matrix tmp(54,54);
+    const Matrix &R= getTrfMatrix();
+
+    // Transform local matrix to global system
+    // First compute kl*T_{lg}
+    for(int m = 0; m < 54; m++)
+      {
+        for (int n = 0; n < 54; n++)
+	  {
+	    const int b = 3 * (n / 3);  // first column of the block: 0, 3, 6, ..., 21
+	    const int j = n % 3;        // column of R: 0, 1, 2
+
+	    tmp(m,n) = kl(m,b)*R(0,j) + kl(m,b+1)*R(1,j) + kl(m,b+2)*R(2,j);
+	  }
+      }
+
+    Matrix retval(54,54); // Global matrix for return
+    // Now compute T'_{lg}*(kl*T_{lg})
+    for(int m = 0;m<54;m++)
+      {
+	for (int n = 0; n < 54; n++)
+	  {
+	    const int b = 3 * (n / 3);  // first row of the block: 0, 3, 6, ..., 21
+	    const int j = n % 3;        // column of R: 0, 1, 2
+
+	    retval(n,m) = R(0,j)*tmp(b,m) + R(1,j)*tmp(b+1,m) + R(2,j)*tmp(b+2,m);
+	  }
+      }
+    return retval;
+  }
+
 //! @brief Returns the load vector in global coordinates.
 const XC::Vector &XC::ShellCrdTransf3dBase::local_to_global_resisting_force(const Vector &pl) const
   {
     // transform resisting forces  from local to global coordinates
-    static Vector pg(24);
-    pg= local_to_global(pl);
-    return pg;
+    static Vector pg_24(24);
+    static Vector pg_54(54);
+    const int sz= pl.Size();
+    if(sz==24)
+      {
+	pg_24= local_to_global_4n(pl);
+	return pg_24;
+      }
+    else if(sz==54)
+      {
+	pg_54= local_to_global_9n(pl);
+	return pg_54;
+      }
+    else
+      {
+	std::cerr << getClassName() << "::" << __FUNCTION__
+		  << "; unexpected size of the load vector: "
+		  << sz
+	          << " expected sizes were 24 (four nodes) or 54 (nine nodes)."
+		  << std::endl;
+	exit(-1);
+	return pg_54;
+      }
   }
 
 //! @brief Returns the stiffness matrix in global coordinates.
 const XC::Matrix &XC::ShellCrdTransf3dBase::local_to_global_stiff_matrix(const Matrix &kl) const
   {
-    static Matrix kg(24,24);
-
-    kg= local_to_global(kl);
-    return kg;
+    static Matrix kg_24(24,24);
+    static Matrix kg_54(54,54);
+    const int sz= kl.noRows();
+    if(sz==24)
+      {
+	kg_24= local_to_global_4n(kl);
+	return kg_24;
+      }
+    else if(sz==54)
+      {
+	kg_54= local_to_global_9n(kl);
+	return kg_54;
+      }
+    else
+      {
+	std::cerr << getClassName() << "::" << __FUNCTION__
+		  << "; unexpected size of the load vector: "
+		  << sz
+	          << " expected sizes were 24 (four nodes) or 54 (nine nodes)."
+		  << std::endl;
+	exit(-1);
+	return kg_54;
+      }
   }
 
 //! @brief Return the tangent stiffness matrix expressed in
