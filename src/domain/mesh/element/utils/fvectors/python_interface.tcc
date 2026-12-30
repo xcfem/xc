@@ -41,6 +41,6 @@ class_<XC::FVectorQuad, bases<FVectorData8>, boost::noncopyable >("FVectorQuad",
 typedef XC::FVectorData<24> FVectorData24;
 class_<FVectorData24, bases<XC::FVector>, boost::noncopyable >("FVectorData24", no_init);
 
-class_<XC::FVectorShell, bases<FVectorData24>, boost::noncopyable >("FVectorShell", no_init);
+class_<XC::FVectorShell4N, bases<FVectorData24>, boost::noncopyable >("FVectorShell4N", no_init);
 
 class_<XC::FVectorBrick, bases<FVectorData24>, boost::noncopyable >("FVectorBrick", no_init);

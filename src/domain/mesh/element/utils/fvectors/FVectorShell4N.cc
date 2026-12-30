@@ -24,17 +24,17 @@
 // along with this program.
 // If not, see <http://www.gnu.org/licenses/>.
 //----------------------------------------------------------------------------
-//FVectorShell.cc
+//FVectorShell4N.cc
 
-#include "FVectorShell.h"
+#include "FVectorShell4N.h"
 #include <utility/matrix/Vector.h>
 
 //! @brief Default constructor.
-XC::FVectorShell::FVectorShell(void)
+XC::FVectorShell4N::FVectorShell4N(void)
   : FVectorData<24>() { zero(); }
 
 //! @brief Copy constructor.
-XC::FVectorShell::FVectorShell(const XC::FVectorShell &other)
+XC::FVectorShell4N::FVectorShell4N(const XC::FVectorShell4N &other)
   : FVectorData<24>(other)
   {
     p[0]= other.p[0];
@@ -64,7 +64,7 @@ XC::FVectorShell::FVectorShell(const XC::FVectorShell &other)
   }
 
 //! @brief Constructor a partir de un vector.
-XC::FVectorShell::FVectorShell(const XC::Vector &v)
+XC::FVectorShell4N::FVectorShell4N(const XC::Vector &v)
   {
     if(v.Size()>=24)
       {
@@ -99,7 +99,7 @@ XC::FVectorShell::FVectorShell(const XC::Vector &v)
   }
 
 //! @brief Assignment operator.
-XC::FVectorShell &XC::FVectorShell::operator=(const XC::FVectorShell &other)
+XC::FVectorShell4N &XC::FVectorShell4N::operator=(const XC::FVectorShell4N &other)
   {
     p[0] = other.p[0];
     p[1] = other.p[1];
@@ -128,7 +128,7 @@ XC::FVectorShell &XC::FVectorShell::operator=(const XC::FVectorShell &other)
     return *this;
   }
 
-void XC::FVectorShell::zero(void)
+void XC::FVectorShell4N::zero(void)
   {
     p[0]= 0.0;
     p[1]= 0.0;
@@ -156,7 +156,7 @@ void XC::FVectorShell::zero(void)
     p[23]= 0.0;
   }
 
-XC::FVectorShell &XC::FVectorShell::operator*=(const double &d)
+XC::FVectorShell4N &XC::FVectorShell4N::operator*=(const double &d)
   {
     p[0]*= d;
     p[1]*= d;
@@ -185,7 +185,7 @@ XC::FVectorShell &XC::FVectorShell::operator*=(const double &d)
     return *this;    
   }
 
-XC::FVectorShell &XC::FVectorShell::operator+=(const FVectorShell &other)
+XC::FVectorShell4N &XC::FVectorShell4N::operator+=(const FVectorShell4N &other)
   {
     p[0]+= other.p[0];
     p[1]+= other.p[1];
@@ -214,7 +214,7 @@ XC::FVectorShell &XC::FVectorShell::operator+=(const FVectorShell &other)
     return *this;    
   }
 
-XC::FVectorShell &XC::FVectorShell::operator-=(const FVectorShell &other)
+XC::FVectorShell4N &XC::FVectorShell4N::operator-=(const FVectorShell4N &other)
   {
     p[0]-= other.p[0];
     p[1]-= other.p[1];
@@ -244,10 +244,10 @@ XC::FVectorShell &XC::FVectorShell::operator-=(const FVectorShell &other)
   }
 
 //! @brief Adds the force being passed as parameter.
-void XC::FVectorShell::addForce(const size_t &inod,const double &P1,const double &P2,const double &P3)
+void XC::FVectorShell4N::addForce(const size_t &inod,const double &P1,const double &P2,const double &P3)
   {
     if(inod>3)
-      std::cerr << "FVectorShell::addForce; node: "
+      std::cerr << "FVectorShell4N::addForce; node: "
                 << inod << "out of range (0..3)." << std::endl;
     const size_t i= inod*6;
     p[i]-= P1;  //Node 1: i=0. Node 2: i=6. Node 3: i= 12. Node 4: i= 18
@@ -256,10 +256,10 @@ void XC::FVectorShell::addForce(const size_t &inod,const double &P1,const double
   }
 
 //! @brief Adds the bending moment being passed as parameter.
-void XC::FVectorShell::addMoment(const size_t &inod,const double &M1,const double &M2,const double &M3)
+void XC::FVectorShell4N::addMoment(const size_t &inod,const double &M1,const double &M2,const double &M3)
   {
     if(inod>3)
-      std::cerr << "FVectorShell::addMoment; node: "
+      std::cerr << "FVectorShell4N::addMoment; node: "
                 << inod << "out of range (0..3)." << std::endl;
     const size_t i= inod*6+3;
     p[i]-= M1;  //Node 1: i=3. Node 2: i=9. Node 3: i= 15. Node 4: i= 21
@@ -267,7 +267,7 @@ void XC::FVectorShell::addMoment(const size_t &inod,const double &M1,const doubl
     p[i+2]-= M3;
   }
 
-void XC::FVectorShell::Print(std::ostream &os) const
+void XC::FVectorShell4N::Print(std::ostream &os) const
   {
     os << '[' << p[0] << ',' << p[1] << ',' << p[2] << ',' << p[3] << ',' << p[4] << ','
               << p[5] << ',' << p[6] << ',' << p[7] << ',' << p[8] << ',' << p[9] << ','

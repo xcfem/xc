@@ -25,10 +25,10 @@
 // along with this program.
 // If not, see <http://www.gnu.org/licenses/>.
 //----------------------------------------------------------------------------
-//FVectorShell.h
+//FVectorShell4N.h
 
-#ifndef FVectorShell_h
-#define FVectorShell_h
+#ifndef FVectorShell4N_h
+#define FVectorShell4N_h
 
 #include "domain/mesh/element/utils/fvectors/FVectorData.h"
 
@@ -38,18 +38,18 @@ class Vector;
 //! @ingroup ElemFV
 //
 //! @brief Ingernal forces for a shell element.
-class FVectorShell: public FVectorData<24>
+class FVectorShell4N: public FVectorData<24>
   {
   public:
-    FVectorShell(void);
-    FVectorShell(const FVectorShell &);
-    explicit FVectorShell(const Vector &);
-    FVectorShell &operator=(const FVectorShell &);
+    FVectorShell4N(void);
+    FVectorShell4N(const FVectorShell4N &);
+    explicit FVectorShell4N(const Vector &);
+    FVectorShell4N &operator=(const FVectorShell4N &);
     void zero(void);
 
-    FVectorShell &operator*=(const double &d);
-    FVectorShell &operator+=(const FVectorShell &);
-    FVectorShell &operator-=(const FVectorShell &);
+    FVectorShell4N &operator*=(const double &d);
+    FVectorShell4N &operator+=(const FVectorShell4N &);
+    FVectorShell4N &operator-=(const FVectorShell4N &);
 
     void addForce(const size_t &inod,const double &,const double &,const double &);
     void addMoment(const size_t &inod,const double &,const double &,const double &);
