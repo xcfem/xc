@@ -314,7 +314,7 @@
 
 #include "domain/mesh/element/utils/fvectors/FVectorBeamColumn2d.h"
 #include "domain/mesh/element/utils/fvectors/FVectorBeamColumn3d.h"
-#include "domain/mesh/element/utils/fvectors/FVectorShell.h"
+#include "domain/mesh/element/utils/fvectors/FVectorShell4N.h"
 #include "domain/mesh/element/utils/fvectors/FVectorQuad.h"
 #include "domain/mesh/element/utils/fvectors/FVectorBrick.h"
 

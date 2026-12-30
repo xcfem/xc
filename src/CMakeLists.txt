@@ -352,7 +352,7 @@ SET(beam_integration domain/mesh/element/truss_beam_column/forceBeamColumn/beam_
 
 SET(cyclic_model domain/mesh/element/truss_beam_column/updatedLagrangianBeamColumn/cyclic_model/CyclicModel.cpp domain/mesh/element/truss_beam_column/updatedLagrangianBeamColumn/cyclic_model/LinearCyclic.cpp domain/mesh/element/truss_beam_column/updatedLagrangianBeamColumn/cyclic_model/BilinearCyclic.cpp domain/mesh/element/truss_beam_column/updatedLagrangianBeamColumn/cyclic_model/QuadraticCyclic.cpp) 
 
-SET(fvectors domain/mesh/element/utils/fvectors/FVector.cc domain/mesh/element/utils/fvectors/FVectorBeamColumn2d.cc domain/mesh/element/utils/fvectors/FVectorBeamColumn3d.cc domain/mesh/element/utils/fvectors/FVectorQuad.cc domain/mesh/element/utils/fvectors/FVectorBrick.cc domain/mesh/element/utils/fvectors/FVectorShell.cc) 
+SET(fvectors domain/mesh/element/utils/fvectors/FVector.cc domain/mesh/element/utils/fvectors/FVectorBeamColumn2d.cc domain/mesh/element/utils/fvectors/FVectorBeamColumn3d.cc domain/mesh/element/utils/fvectors/FVectorQuad.cc domain/mesh/element/utils/fvectors/FVectorBrick.cc domain/mesh/element/utils/fvectors/FVectorShell4N.cc domain/mesh/element/utils/fvectors/FVectorShell9N.cc) 
 
 SET(gauss_models domain/mesh/element/utils/gauss_models/GaussPoint.cc domain/mesh/element/utils/gauss_models/GaussModel.cc)
 
