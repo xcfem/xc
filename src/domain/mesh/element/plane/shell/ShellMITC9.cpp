@@ -373,7 +373,7 @@ int XC::ShellMITC9::addInertiaLoadToUnbalance(const Vector &accel)
       {
         const Vector &Raccel= theNodes[i]->getRV(accel);
         for(int j=0; j<6; j++)
-          resid(count++)= Raccel(i);
+          resid(count++)= Raccel(j);
       }
 
     formInertiaTerms( tangFlag );
@@ -983,7 +983,9 @@ void XC::ShellMITC9::shape2d( double ss, double tt,const double x[2][9], double 
 
     xsj= xs[0][0]*xs[1][1] - xs[0][1]*xs[1][0];
     //inverse jacobian
-    double jinv= 1.0 / xsj;
+    if(std::abs(xsj) <= std::numeric_limits<double>::epsilon())
+      throw std::runtime_error("Singular Jacobian in ShellMITC9::shape2d");
+    const double jinv= 1.0 / xsj;
     sx[0][0]=  xs[1][1] * jinv;
     sx[1][1]=  xs[0][0] * jinv;
     sx[0][1]= -xs[0][1] * jinv; 
@@ -1024,10 +1026,12 @@ XC::DbTagData &XC::ShellMITC9::getDbTagData(void) const
 int XC::ShellMITC9::sendData(Communicator &comm)
   {
     int res= QuadBase9N<SectionFDPhysicalProperties>::sendData(comm);
-    res+=comm.sendDoubles(Ktt,xl[0][0],xl[0][1],xl[0][2],xl[0][3],getDbTagData(),CommMetaData(8));
-    res+=comm.sendDoubles(xl[1][0],xl[1][1],xl[1][2],xl[1][3],getDbTagData(),CommMetaData(9));
-    res+=comm.sendMovable(theCoordTransf,getDbTagData(),CommMetaData(10));
-    res+= p0.sendData(comm,getDbTagData(),CommMetaData(11));
+    res+= comm.sendDoubles(Ktt,xl[0][0],xl[0][1],xl[0][2],xl[0][3],getDbTagData(),CommMetaData(8));
+    res+= comm.sendDoubles(xl[0][4],xl[0][5],xl[0][6],xl[0][7],xl[0][8],getDbTagData(),CommMetaData(9));
+    res+= comm.sendDoubles(xl[1][0],xl[1][1],xl[1][2],xl[1][3],getDbTagData(),CommMetaData(10));
+    res+= comm.sendDoubles(xl[1][4],xl[1][5],xl[1][6],xl[1][7],xl[1][8],getDbTagData(),CommMetaData(11));
+    res+= comm.sendMovable(theCoordTransf,getDbTagData(),CommMetaData(12));
+    res+= p0.sendData(comm,getDbTagData(),CommMetaData(13));
     res+= comm.sendMatrix(Ki,getDbTagData(),CommMetaData(14));
     //res+= comm.sendVectors(initDisp,getDbTagData(),CommMetaData(18));
     return res;
@@ -1037,10 +1041,12 @@ int XC::ShellMITC9::sendData(Communicator &comm)
 int XC::ShellMITC9::recvData(const Communicator &comm)
   {
     int res= QuadBase9N<SectionFDPhysicalProperties>::recvData(comm);
-    res+=comm.receiveDoubles(Ktt,xl[0][0],xl[0][1],xl[0][2],xl[0][3],getDbTagData(),CommMetaData(8));
-    res+=comm.receiveDoubles(xl[1][0],xl[1][1],xl[1][2],xl[1][3],getDbTagData(),CommMetaData(9));
-    res+= comm.receiveMovable(theCoordTransf,getDbTagData(),CommMetaData(10));
-    res+= p0.receiveData(comm,getDbTagData(),CommMetaData(11));
+    res+= comm.receiveDoubles(Ktt,xl[0][0],xl[0][1],xl[0][2],xl[0][3],getDbTagData(),CommMetaData(8));
+    res+= comm.receiveDoubles(xl[0][4],xl[0][5],xl[0][6],xl[0][7],xl[0][8],getDbTagData(),CommMetaData(9));
+    res+= comm.receiveDoubles(xl[1][0],xl[1][1],xl[1][2],xl[1][3],getDbTagData(),CommMetaData(10));
+    res+= comm.receiveDoubles(xl[1][4],xl[1][5],xl[1][6],xl[1][7],xl[1][8],getDbTagData(),CommMetaData(11));
+    res+= comm.receiveMovable(theCoordTransf,getDbTagData(),CommMetaData(12));
+    res+= p0.receiveData(comm,getDbTagData(),CommMetaData(13));
     res+= comm.receiveMatrix(Ki,getDbTagData(),CommMetaData(14));
     //res+= comm.receiveVectors(initDisp,getDbTagData(),CommMetaData(18));
     return res;
