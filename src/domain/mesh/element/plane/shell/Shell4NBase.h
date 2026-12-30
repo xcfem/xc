@@ -35,7 +35,7 @@
 #include "ShellBData.h"
 #include <utility/matrix/Vector.h>
 #include <utility/matrix/Matrix.h>
-#include "domain/mesh/element/utils/fvectors/FVectorShell.h"
+#include "domain/mesh/element/utils/fvectors/FVectorShell4N.h"
 
 class Polygon3d;
 
@@ -61,7 +61,7 @@ class Shell4NBase: public QuadBase4N<SectionFDPhysicalProperties>
     double appliedB[3]; //!< Body forces applied with load
 
     mutable Matrix Ki;
-    FVectorShell p0; //!< Reactions in the basic system due to element loads
+    FVectorShell4N p0; //!< Reactions in the basic system due to element loads
 
 
     //static data
