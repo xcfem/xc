@@ -59,8 +59,10 @@ class ShellRawLoad: public ShellMecLoad
     const Matrix &getLocalForces(void) const;
     const Matrix &getLocalMoments(void) const;
 
-    void addReactionsInBasicSystem(const std::vector<double> &,const double &,FVectorShell &) const;
-    void addFixedEndForcesInBasicSystem(const std::vector<double> &,const double &loadFactor,FVectorShell &) const;
+    void addReactionsInBasicSystem(const std::vector<double> &,const double &,FVectorShell4N &) const;
+    void addFixedEndForcesInBasicSystem(const std::vector<double> &,const double &loadFactor, FVectorShell4N &) const;
+    void addReactionsInBasicSystem(const std::vector<double> &,const double &,FVectorShell9N &) const;
+    void addFixedEndForcesInBasicSystem(const std::vector<double> &,const double &loadFactor, FVectorShell9N &) const;
 
     int sendSelf(Communicator &);  
     int recvSelf(const Communicator &);

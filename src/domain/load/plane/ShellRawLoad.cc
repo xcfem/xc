@@ -27,7 +27,8 @@
 //ShellRawLoad.cpp
 
 #include "ShellRawLoad.h"
-#include "domain/mesh/element/utils/fvectors/FVectorShell.h"
+#include "domain/mesh/element/utils/fvectors/FVectorShell4N.h"
+#include "domain/mesh/element/utils/fvectors/FVectorShell9N.h"
 #include "domain/domain/Domain.h"
 #include "domain/mesh/element/Element.h"
 #include "domain/mesh/element/plane/shell/ShellMITC4Base.h"
@@ -114,7 +115,22 @@ const XC::Vector &XC::ShellRawLoad::getData(int &type, const double &loadFactor)
 //! @param areas tributary areas for each node.
 //! @param loadFactor Load factor.
 //! @param p0 element load vector.
-void XC::ShellRawLoad::addReactionsInBasicSystem(const std::vector<double> &,const double &loadFactor,FVectorShell &p0) const
+void XC::ShellRawLoad::addReactionsInBasicSystem(const std::vector<double> &,const double &loadFactor, FVectorShell4N &p0) const
+  {
+    const size_t sz= nodalLoads.size();
+    // Reactions in basic system
+    for(size_t i= 0;i<sz;i++)
+      {
+	const Vector f= nodalLoads[i]*loadFactor; // Load on node i.
+        p0.addForce(i,f[0],f[1],f[2]); // i-th node.
+      }
+  }
+
+//! @brief Adds the load al consistent load vector (see page 108 libro Eugenio Oñate).
+//! @param areas tributary areas for each node.
+//! @param loadFactor Load factor.
+//! @param p0 element load vector.
+void XC::ShellRawLoad::addReactionsInBasicSystem(const std::vector<double> &,const double &loadFactor, FVectorShell9N &p0) const
   {
     const size_t sz= nodalLoads.size();
     // Reactions in basic system
@@ -129,7 +145,17 @@ void XC::ShellRawLoad::addReactionsInBasicSystem(const std::vector<double> &,con
 //! @param areas tributary areas for each node.
 //! @param loadFactor Load factor.
 //! @param q0 
-void XC::ShellRawLoad::addFixedEndForcesInBasicSystem(const std::vector<double> &,const double &,FVectorShell &) const
+void XC::ShellRawLoad::addFixedEndForcesInBasicSystem(const std::vector<double> &,const double &,FVectorShell4N &) const
+  {
+    std::cerr << getClassName() << "::" << __FUNCTION__
+              << "; not implemented." << std::endl;
+  }
+
+//! @brief ??
+//! @param areas tributary areas for each node.
+//! @param loadFactor Load factor.
+//! @param q0 
+void XC::ShellRawLoad::addFixedEndForcesInBasicSystem(const std::vector<double> &,const double &,FVectorShell9N &) const
   {
     std::cerr << getClassName() << "::" << __FUNCTION__
               << "; not implemented." << std::endl;

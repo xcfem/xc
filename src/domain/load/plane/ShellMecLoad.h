@@ -34,7 +34,8 @@
 #include "BidimMecLoad.h"
 
 namespace XC {
-class FVectorShell;
+class FVectorShell4N;
+class FVectorShell9N;
 
 //! @ingroup ElemLoads
 //
@@ -45,8 +46,10 @@ class ShellMecLoad: public BidimMecLoad<3>
     ShellMecLoad(int tag, int classTag, const ID &theElementTags);
     ShellMecLoad(int tag, int classTag);
 
-    virtual void addReactionsInBasicSystem(const std::vector<double> &,const double &,FVectorShell &) const;
-    virtual void addFixedEndForcesInBasicSystem(const std::vector<double> &,const double &,FVectorShell &) const;
+    virtual void addReactionsInBasicSystem(const std::vector<double> &,const double &, FVectorShell4N &) const;
+    virtual void addFixedEndForcesInBasicSystem(const std::vector<double> &,const double &, FVectorShell4N &) const;
+    virtual void addReactionsInBasicSystem(const std::vector<double> &,const double &, FVectorShell9N &) const;
+    virtual void addFixedEndForcesInBasicSystem(const std::vector<double> &,const double &, FVectorShell9N &) const;
 
     static size_t getMomentVectorDimension(void);
     virtual Vector getLocalMoment(void) const;

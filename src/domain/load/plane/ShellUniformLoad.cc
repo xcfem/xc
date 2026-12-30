@@ -27,7 +27,8 @@
 //ShellUniformLoad.cpp
 
 #include "ShellUniformLoad.h"
-#include "domain/mesh/element/utils/fvectors/FVectorShell.h"
+#include "domain/mesh/element/utils/fvectors/FVectorShell4N.h"
+#include "domain/mesh/element/utils/fvectors/FVectorShell9N.h"
 #include "domain/domain/Domain.h"
 #include "domain/mesh/element/Element.h"
 #include "domain/mesh/element/plane/shell/ShellMITC4Base.h"
@@ -108,11 +109,11 @@ const XC::Vector &XC::ShellUniformLoad::getData(int &type, const double &loadFac
     return trash;
   }
 
-//! @brief Adds the load al consistent load vector (see page 108 libro Eugenio Oñate).
+//! @brief Adds the load al consistent load vector (see page 108 book Eugenio Oñate).
 //! @param areas tributary areas for each node.
 //! @param loadFactor Load factor.
 //! @param p0 element load vector.
-void XC::ShellUniformLoad::addReactionsInBasicSystem(const std::vector<double> &areas,const double &loadFactor,FVectorShell &p0) const
+void XC::ShellUniformLoad::addReactionsInBasicSystem(const std::vector<double> &areas,const double &loadFactor, FVectorShell4N &p0) const
   {
     //Loads over nodes.
     const double Px= Wx()*loadFactor;
@@ -127,11 +128,40 @@ void XC::ShellUniformLoad::addReactionsInBasicSystem(const std::vector<double> &
       }
   }
 
+//! @brief Adds the load al consistent load vector (see page 108 book Eugenio Oñate).
+//! @param areas tributary areas for each node.
+//! @param loadFactor Load factor.
+//! @param p0 element load vector.
+void XC::ShellUniformLoad::addReactionsInBasicSystem(const std::vector<double> &areas,const double &loadFactor, FVectorShell9N &p0) const
+  {
+    //Loads over nodes.
+    const double Px= Wx()*loadFactor;
+    const double Py= Wy()*loadFactor;
+    const double Pz= Wz()*loadFactor;
+
+    // Reactions in basic system
+    for(int i= 0;i<9;i++)
+      {
+        const double a= areas[i];
+        p0.addForce(i,Px*a,Py*a,Pz*a); // i-th node.
+      }
+  }
+
 //! @brief ??
 //! @param areas tributary areas for each node.
 //! @param loadFactor Load factor.
 //! @param q0 
-void XC::ShellUniformLoad::addFixedEndForcesInBasicSystem(const std::vector<double> &,const double &,FVectorShell &) const
+void XC::ShellUniformLoad::addFixedEndForcesInBasicSystem(const std::vector<double> &,const double &, FVectorShell4N &) const
+  {
+    std::cerr << getClassName() << "::" << __FUNCTION__
+              << "; not implemented." << std::endl;
+  }
+
+//! @brief ??
+//! @param areas tributary areas for each node.
+//! @param loadFactor Load factor.
+//! @param q0 
+void XC::ShellUniformLoad::addFixedEndForcesInBasicSystem(const std::vector<double> &,const double &, FVectorShell9N &) const
   {
     std::cerr << getClassName() << "::" << __FUNCTION__
               << "; not implemented." << std::endl;

@@ -79,8 +79,10 @@ class ShellUniformLoad: public ShellMecLoad
     const Matrix &getLocalForces(void) const;
     const Matrix &getLocalMoments(void) const;
 
-    void addReactionsInBasicSystem(const std::vector<double> &,const double &,FVectorShell &) const;
-    void addFixedEndForcesInBasicSystem(const std::vector<double> &,const double &loadFactor,FVectorShell &) const;
+    void addReactionsInBasicSystem(const std::vector<double> &,const double &,FVectorShell4N &) const;
+    void addFixedEndForcesInBasicSystem(const std::vector<double> &,const double &loadFactor, FVectorShell4N &) const;
+   void addReactionsInBasicSystem(const std::vector<double> &,const double &,FVectorShell9N &) const;
+    void addFixedEndForcesInBasicSystem(const std::vector<double> &,const double &loadFactor, FVectorShell9N &) const;
 
     //! @brief Returns pressure vectors (one for each element) expressed in element local coordinates. Is simply a convenience function that makes the distributedness more explicit.
     inline const Matrix &getLocalPressures(void) const

@@ -49,7 +49,17 @@ XC::ShellMecLoad::ShellMecLoad(int tag,int classTag)
 //! @param areas tributary areas for each node.
 //! @param loadFactor Load factor.
 //! @param p0 element load vector.
-void XC::ShellMecLoad::addReactionsInBasicSystem(const std::vector<double> &,const double &,FVectorShell &) const
+void XC::ShellMecLoad::addReactionsInBasicSystem(const std::vector<double> &,const double &, FVectorShell4N &) const
+  {
+    std::cerr << getClassName() << "::" << __FUNCTION__
+	      << "; not implemented." << std::endl;
+  }
+
+//! @brief Adds the load the consistent load vector (see page 108 libro Eugenio Oñate).
+//! @param areas tributary areas for each node.
+//! @param loadFactor Load factor.
+//! @param p0 element load vector.
+void XC::ShellMecLoad::addReactionsInBasicSystem(const std::vector<double> &,const double &, FVectorShell9N &) const
   {
     std::cerr << getClassName() << "::" << __FUNCTION__
 	      << "; not implemented." << std::endl;
@@ -59,7 +69,17 @@ void XC::ShellMecLoad::addReactionsInBasicSystem(const std::vector<double> &,con
 //! @param areas tributary areas for each node.
 //! @param loadFactor Load factor.
 //! @param q0 
-void XC::ShellMecLoad::addFixedEndForcesInBasicSystem(const std::vector<double> &,const double &loadFactor,FVectorShell &) const
+void XC::ShellMecLoad::addFixedEndForcesInBasicSystem(const std::vector<double> &,const double &loadFactor, FVectorShell4N &) const
+  {
+    std::cerr << getClassName() << "::" << __FUNCTION__
+	      << "; not implemented." << std::endl;
+  }
+
+//! @brief ??
+//! @param areas tributary areas for each node.
+//! @param loadFactor Load factor.
+//! @param q0 
+void XC::ShellMecLoad::addFixedEndForcesInBasicSystem(const std::vector<double> &,const double &loadFactor, FVectorShell9N &) const
   {
     std::cerr << getClassName() << "::" << __FUNCTION__
 	      << "; not implemented." << std::endl;
