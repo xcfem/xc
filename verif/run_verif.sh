@@ -1505,6 +1505,7 @@ python tests/materials/xc_materials/nD/test_elastic_isotropic_3d_strain_load.py
 echo "$BLEU" "      J2 (Von Mises) materials tests." "$NORMAL"
 python tests/materials/xc_materials/nD/test_j2_plate_fibre.py
 python tests/materials/xc_materials/nD/test_j2_plate_fibre_strain_load.py
+python tests/materials/xc_materials/nD/test_j2_three_dimensional_01.py
 echo "$BLEU" "      Soil materials tests." "$NORMAL"
 python tests/materials/xc_materials/nD/soil/test_pressure_independent_multiyield_material_01.py
 python tests/materials/xc_materials/nD/soil/test_pressure_independent_multiyield_material_02.py
